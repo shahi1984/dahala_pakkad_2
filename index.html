@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dehla Pakad (Mindi) - Mobile Card Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Socket.IO Client for Live Multiplayer Server -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0d3b1e;
+    }
+
+    /* Mobile-first felt table container */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 42%, #1f7a3e 0%, #165e2f 58%, #0e4220 100%);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    /* Center dark oval card table */
+    .table-oval {
+      background: rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .seat-badge {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+    }
+
+    .seat-badge.active-turn {
+      background: rgba(234, 179, 8, 0.24);
+      border-color: #facc15;
+      color: #fef08a !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Authentic Playing Card Styling */
+    .playing-card {
+      background: linear-gradient(160deg, #ffffff 0%, #f8fafc 68%, #eef2f6 100%);
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .playing-card::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 6px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      pointer-events: none;
+    }
+
+    .playing-card.red {
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .playing-card.black {
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    .card-corner {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.92;
+      font-weight: 800;
+    }
+
+    .card-corner-rank {
+      font-size: 12px;
+      letter-spacing: -0.04em;
+    }
+
+    .card-corner-suit {
+      font-size: 10px;
+    }
+
+    .card-center-pip {
+      font-size: 24px;
+      line-height: 1;
+      margin-top: 8px;
+      filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+    }
+
+    .playing-card.selected {
+      border-color: #2563eb !important;
+      border-width: 2.5px;
+      transform: translateY(-7px) scale(1.06);
+      box-shadow: 0 0 0 2.5px rgba(147, 197, 253, 0.95), 0 10px 18px rgba(37, 99, 235, 0.55);
+      z-index: 25;
+    }
+
+    .playing-card.valid-hint {
+      border-color: #00e639 !important;
+      border-width: 2.5px;
+      box-shadow: 0 0 12px rgba(0, 230, 57, 0.9);
+    }
+
+    .playing-card.dimmed {
+      opacity: 0.4;
+      filter: grayscale(0.65);
+    }
+
+    /* Two-row hand layout: fits all cards in one mobile window without scrolling */
+    .hand-rows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 6px 5px 6px;
+      width: 100%;
+    }
+
+    .hand-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .hand-card {
+      flex: 1 1 0;
+      max-width: 68px;
+      min-width: 0;
+      height: 68px;
+    }
+
+    /* Compact card mode when holding 11-13 cards */
+    .hand-rows.compact-hand .hand-row {
+      gap: 3px;
+    }
+
+    .hand-rows.compact-hand .hand-card {
+      max-width: 56px;
+      height: 58px;
+      border-radius: 7px;
+    }
+
+    .hand-rows.compact-hand .card-corner {
+      top: 2px;
+      left: 3px;
+    }
+
+    .hand-rows.compact-hand .card-corner-rank {
+      font-size: 11px;
+    }
+
+    .hand-rows.compact-hand .card-corner-suit {
+      font-size: 9.5px;
+    }
+
+    .hand-rows.compact-hand .card-center-pip {
+      font-size: 21px;
+      margin-top: 7px;
+    }
+
+    @media (min-height: 740px) {
+      .hand-card {
+        height: 74px;
+      }
+      .hand-rows.compact-hand .hand-card {
+        height: 64px;
+      }
+    }
+
+    /* Card fly-in animations from relative seats */
+    @keyframes flyFromBottom {
+      0% { transform: translate(-50%, 95px) scale(0.84); opacity: 0.2; }
+      100% { transform: translate(-29px, 12px) scale(1); opacity: 1; }
+    }
+    @keyframes flyFromLeft {
+      0% { transform: translate(-135px, -50%) scale(0.84); opacity: 0.2; }
+      100% { transform: translate(-78px, -40px) scale(1); opacity: 1; }
+    }
+    @keyframes flyFromTop {
+      0% { transform: translate(-50%, -135px) scale(0.84); opacity: 0.2; }
+      100% { transform: translate(-29px, -92px) scale(1); opacity: 1; }
+    }
+    @keyframes flyFromRight {
+      0% { transform: translate(95px, -50%) scale(0.84); opacity: 0.2; }
+      100% { transform: translate(20px, -40px) scale(1); opacity: 1; }
+    }
+
+    @keyframes dealDealIn {
+      0% { transform: translateY(-26px) scale(0.72) rotate(-8deg); opacity: 0; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes collectPileAnim {
+      0% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1); opacity: 1; }
+      100% { transform: translate(var(--cx, 0px), var(--cy, 120px)) scale(0.45); opacity: 0; }
+    }
+
+    .table-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 58px;
+      height: 82px;
+      pointer-events: none;
+    }
+
+    .table-card.stacked-prev {
+      opacity: 0.92;
+      filter: brightness(0.96);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+    }
+
+    .hand-card.deal-anim {
+      animation: dealDealIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .table-card.collecting-anim {
+      animation: collectPileAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+      z-index: 80 !important;
+    }
+
+    .pos-rel-0 { animation: flyFromBottom 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pos-rel-1 { animation: flyFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pos-rel-2 { animation: flyFromTop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pos-rel-3 { animation: flyFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <header class="w-full px-2.5 pt-2 pb-1 flex items-center justify-between gap-1.5 z-20 shrink-0">
+      <div id="lbl-trump" class="flex-1 text-center font-extrabold text-xs sm:text-sm tracking-tight text-white bg-black/30 rounded-xl py-1.5 px-2 border border-white/15 truncate">
+        Trump: Hidden
+      </div>
+      <button id="btn-seats-top" type="button" title="Seats & Join Requests" class="relative shrink-0 bg-sky-700/90 hover:bg-sky-600 active:scale-95 text-white font-bold text-xs px-2.5 py-2 rounded-xl shadow-md border border-sky-300/35 transition">
+        <span>👥</span>
+        <span id="req-badge" class="hidden absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 rounded-full shadow">!</span>
+      </button>
+      <button id="btn-sound-toggle" type="button" title="Toggle Hindi Voice & Sounds" class="shrink-0 bg-slate-800/85 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs px-2.5 py-2 rounded-xl shadow-md border border-white/15 transition">
+        🔊
+      </button>
+      <button id="btn-share-top" type="button" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold text-xs px-2.5 py-2 rounded-xl shadow-md border border-emerald-300/40 flex items-center gap-1 transition">
+        <span>🔗</span>
+        <span>Share</span>
+      </button>
+    </header>
+
+    <!-- Scoreboard Panel -->
+    <section class="w-[95%] mx-auto bg-black/30 rounded-2xl border border-white/15 px-2.5 py-1.5 z-20 shrink-0">
+      <div id="lbl-total" class="text-center text-white font-bold text-xs mb-1">
+        Total game: 0/10 &nbsp;-&nbsp; Draw game: 0
+      </div>
+      <div class="grid grid-cols-3 text-center text-[11px] leading-tight gap-y-0.5">
+        <div class="font-bold text-yellow-300">Team</div>
+        <div class="font-bold text-yellow-300">Cote peace</div>
+        <div class="font-bold text-yellow-300">Current game</div>
+
+        <div id="t0-name" class="text-white font-semibold truncate px-1">Team 1</div>
+        <div id="t0-coat" class="text-white font-bold">0</div>
+        <div id="t0-hand" class="text-emerald-200 font-semibold">0 hands</div>
+
+        <div id="t1-name" class="text-white font-semibold truncate px-1">Team 2</div>
+        <div id="t1-coat" class="text-white font-bold">0</div>
+        <div id="t1-hand" class="text-emerald-200 font-semibold">0 hands</div>
+      </div>
+    </section>
+
+    <!-- Center Play Arena -->
+    <main class="relative flex-1 w-full flex flex-col items-center justify-center px-2 min-h-0">
+      <!-- Top Seat (Partner) -->
+      <div id="lbl-top" class="seat-badge text-white text-xs font-bold px-3 py-1 rounded-full mb-1 z-20 max-w-[80%] truncate">
+        Waiting...
+      </div>
+
+      <!-- Status / Cheating Alert Banner -->
+      <div id="info-label" class="min-h-[20px] text-center text-xs font-extrabold text-amber-300 drop-shadow px-2 mb-1 z-20"></div>
+
+      <!-- Middle Row: Left Seat + Table Oval + Right Seat -->
+      <div class="relative w-full flex-1 flex items-center justify-center min-h-[170px] max-h-[270px]">
+        <!-- Left Seat -->
+        <div id="lbl-left" class="seat-badge absolute left-1 top-1/2 -translate-y-1/2 text-white text-[11px] font-bold px-2 py-1.5 rounded-xl max-w-[88px] text-center leading-tight z-20 break-words">
+          Waiting...
+        </div>
+
+        <!-- Dark Oval Table -->
+        <div id="table-area" class="table-oval relative w-[58%] h-[88%] max-w-[235px] max-h-[225px] flex items-center justify-center">
+          <div id="table-pile-badge" class="hidden absolute -top-2.5 bg-amber-500/90 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow z-30">
+            Pile: 0 cards
+          </div>
+          <div id="table-cards-layer" class="relative w-full h-full"></div>
+        </div>
+
+        <!-- Right Seat -->
+        <div id="lbl-right" class="seat-badge absolute right-1 top-1/2 -translate-y-1/2 text-white text-[11px] font-bold px-2 py-1.5 rounded-xl max-w-[88px] text-center leading-tight z-20 break-words">
+          Waiting...
+        </div>
+      </div>
+
+      <!-- Bottom Seat (You) + Throw Card Button -->
+      <div class="w-full flex items-center justify-between px-3 mt-1 mb-1 gap-2 z-20">
+        <div id="lbl-bottom" class="seat-badge text-white text-xs font-bold px-3 py-1 rounded-full max-w-[55%] truncate">
+          You
+        </div>
+        <button id="btn-play-card" type="button" disabled class="bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-600/70 disabled:text-slate-300 disabled:cursor-not-allowed active:scale-95 text-white font-extrabold text-xs sm:text-sm px-5 py-2 rounded-xl shadow-lg border border-white/20 transition">
+          Throw Card
+        </button>
+      </div>
+    </main>
+
+    <!-- Player Hand at Bottom (2 Rows, No Scroll) -->
+    <footer class="w-full bg-black/35 border-t border-white/15 pb-1.5 pt-0.5 z-20 shrink-0">
+      <div id="hand-layout" class="hand-rows min-h-[118px]">
+        <!-- Cards rendered dynamically -->
+      </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-emerald-400/40 z-50 text-center max-w-[90%]"></div>
+
+    <!-- MODAL 1: Login Modal -->
+    <div id="modal-login" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+      <div class="w-full max-w-sm bg-slate-900 border border-emerald-500/40 rounded-3xl p-5 shadow-2xl text-white">
+        <div class="text-center mb-3">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-600/25 border border-emerald-400/40 text-2xl mb-2">
+            🃏
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight">Dehla Pakad - Private Beta</h1>
+          <p class="text-xs text-slate-300 mt-0.5">Mindi Card Game • Mobile & PC</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl mb-3 border border-slate-700">
+          <button id="mode-bots" type="button" class="py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition">
+            🤖 Play vs Bots
+          </button>
+          <button id="mode-online" type="button" class="py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">
+            🌐 Online Friends
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Your Name</label>
+            <input id="inp-name" type="text" placeholder="Enter your name (e.g. Desi Hero)" class="w-full bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Room Code</label>
+            <input id="inp-room" type="text" value="MNDI-4921" class="w-full bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-emerald-300 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+            <input id="inp-pass" type="password" value="12345" placeholder="Enter Password (12345)" class="w-full bg-slate-800 border border-slate-600 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div id="login-err" class="text-xs font-bold text-rose-400 min-h-[16px] text-center"></div>
+
+          <button id="btn-join" type="button" class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-extrabold py-3 rounded-2xl shadow-lg transition">
+            Join Game
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: Host Waiting Room -->
+    <div id="modal-waiting" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+      <div class="w-full max-w-sm bg-slate-900 border border-sky-400/40 rounded-3xl p-5 shadow-2xl text-white text-center">
+        <h2 class="text-lg font-extrabold text-sky-300 mb-1">Waiting Room</h2>
+        <p class="text-xs text-slate-300 mb-3">
+          Waiting for other players to join...<br />
+          Click 'Start Game' to fill empty seats with bots.
+        </p>
+
+        <div id="waiting-seats-list" class="grid grid-cols-2 gap-2 text-xs mb-4"></div>
+
+        <div class="flex flex-col gap-2">
+          <button id="btn-start-game" type="button" class="w-full bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-extrabold py-3 rounded-2xl shadow-lg transition">
+            Start Game
+          </button>
+          <button id="btn-copy-invite" type="button" class="w-full bg-emerald-600/85 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs py-2.5 rounded-xl border border-emerald-400/30 transition">
+            🔗 Share Invite Link
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: Match Over Modal -->
+    <div id="modal-match-over" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+      <div class="w-full max-w-sm bg-slate-900 border border-yellow-400/50 rounded-3xl p-6 shadow-2xl text-white text-center">
+        <div class="text-4xl mb-2">🏆</div>
+        <h2 class="text-2xl font-extrabold text-yellow-300 mb-2">MATCH OVER!</h2>
+        <p id="match-over-summary" class="text-sm text-slate-200 mb-5"></p>
+        <button id="btn-reset-match" type="button" class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-extrabold py-3 rounded-2xl shadow-lg transition">
+          Play New 10-Game Match
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL 4: Share Link & Publish Modal -->
+    <div id="modal-share" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-sm bg-slate-900 border border-emerald-400/50 rounded-3xl p-5 shadow-2xl text-white">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-extrabold text-emerald-300">🔗 Share Game Link</h2>
+          <button id="btn-close-share" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        </div>
+
+        <p id="share-desc" class="text-xs text-slate-300 mb-2.5"></p>
+
+        <textarea id="share-link-box" readonly rows="3" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-xs text-emerald-200 font-mono mb-3 outline-none resize-none"></textarea>
+
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <button id="btn-copy-link-modal" type="button" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold text-xs py-2.5 rounded-xl transition">
+            📋 Copy Invite
+          </button>
+          <button id="btn-whatsapp-share" type="button" class="bg-green-600 hover:bg-green-500 active:scale-95 text-white font-bold text-xs py-2.5 rounded-xl transition">
+            💬 WhatsApp
+          </button>
+        </div>
+
+        <div id="preview-publish-box" class="hidden bg-slate-800/90 border border-amber-400/30 rounded-xl p-3 mt-1">
+          <p class="text-[11px] text-amber-200 leading-snug mb-2">
+            <strong>Need a permanent clickable link?</strong> Download <code>index.html</code> and upload it to <strong>GitHub Pages</strong> or <strong>Netlify Drop</strong>.
+          </p>
+          <button id="btn-download-html" type="button" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs py-2 rounded-xl transition">
+            ⬇️ Download index.html
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 5: Seats, Mid-Game Bot Takeover & Join Requests -->
+    <div id="modal-seats" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="w-full max-w-sm bg-slate-900 border border-sky-400/50 rounded-3xl p-5 shadow-2xl text-white">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-extrabold text-sky-300">👥 Seats & Join Requests</h2>
+          <button id="btn-close-seats" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+        </div>
+
+        <p id="seats-status-text" class="text-xs text-slate-300 mb-3">
+          Invited friends can take over any Bot seat mid-game. If all seats are human, you can request a seat or wait.
+        </p>
+
+        <!-- Pending Join Requests (for Host / Human Players) -->
+        <div id="join-requests-section" class="hidden mb-3 bg-amber-950/50 border border-amber-400/40 rounded-2xl p-3">
+          <div class="text-[11px] font-extrabold text-amber-300 mb-2">Pending Join Requests</div>
+          <div id="join-requests-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 4 Seats List -->
+        <div id="seats-manage-list" class="space-y-2 mb-3"></div>
+
+        <!-- Waitlist / Request Controls when Room is Full -->
+        <div id="full-room-actions" class="hidden bg-slate-800/90 border border-rose-400/40 rounded-2xl p-3 text-center">
+          <div class="text-xs font-extrabold text-rose-300 mb-1">Room is Full (4/4 Human Players)</div>
+          <div id="waitlist-status-msg" class="text-[11px] text-slate-300 mb-2.5">
+            Place a request to replace a player or wait in the queue.
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-request-join" type="button" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs py-2 rounded-xl transition">
+              ✋ Request Join
+            </button>
+            <button id="btn-wait-queue" type="button" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-bold text-xs py-2 rounded-xl transition">
+              ⏳ Wait in Queue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS (Exact match to main_2.py & server.py)
+    // =========================================================================
+    const SUITS = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+    const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const RANK_VALUES = {};
+    RANKS.forEach((r, i) => { RANK_VALUES[r] = i; });
+
+    const SUIT_SYMBOLS = { Spades: '\u2660', Hearts: '\u2665', Clubs: '\u2663', Diamonds: '\u2666' };
+    const SUIT_SORT_ORDER = { Spades: 0, Hearts: 1, Clubs: 2, Diamonds: 3 };
+    const RANK_ORDER = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
+
+    const FUN_INDIAN_NAMES = [
+      'Babu Bhaiya', 'Circuit', 'Kachra Seth', 'Crime Master Gogo',
+      'Majnu Bhai', 'Vasool Bhai', 'Raju Rastogi', 'Chatur',
+      'Bulla', 'Suresh'
+    ];
+
+    const LIVE_SERVER_URL = 'https://dahla-pakkad.onrender.com';
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let gameMode = 'bots'; // 'bots' (Local Instant) or 'online' (Socket.IO Server)
+    let roomCode = 'MNDI-4921';
+    let playerName = 'Desi Hero';
+    let mySeat = 0;
+
+    let selectedCard = null;
+    let cheatHintValidCards = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let toastTimer = null;
+
+    // Local Bot Engine State (exact server.py mirror + mid-game takeover & waitlist)
+    let localRoom = null;
+    let botTimer = null;
+    let trickEvalTimer = null;
+    let roundEndTimer = null;
+    let nextRoundTimer = null;
+    let pendingRequests = []; // [{ id, name, seat }]
+    let waitlistQueue = [];   // [{ id, name }]
+    let myRequestStatus = null; // null | 'pending' | 'waiting'
+
+    // Online Socket.IO State
+    let socket = null;
+    let onlineState = {
+      playersMap: { 0: 'Waiting...', 1: 'Waiting...', 2: 'Waiting...', 3: 'Waiting...' },
+      hand: [],
+      trumpSuit: null,
+      turnSeat: -1,
+      tableCards: [],
+      trickCards: [],
+      isHost: false
+    };
+
+    let lastRenderedTableKey = '';
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const elTrump = document.getElementById('lbl-trump');
+    const elTotal = document.getElementById('lbl-total');
+    const elT0Name = document.getElementById('t0-name');
+    const elT0Coat = document.getElementById('t0-coat');
+    const elT0Hand = document.getElementById('t0-hand');
+    const elT1Name = document.getElementById('t1-name');
+    const elT1Coat = document.getElementById('t1-coat');
+    const elT1Hand = document.getElementById('t1-hand');
+
+    const elTop = document.getElementById('lbl-top');
+    const elLeft = document.getElementById('lbl-left');
+    const elRight = document.getElementById('lbl-right');
+    const elBottom = document.getElementById('lbl-bottom');
+    const elInfo = document.getElementById('info-label');
+    const elTableCardsLayer = document.getElementById('table-cards-layer');
+    const elPileBadge = document.getElementById('table-pile-badge');
+    const elHandLayout = document.getElementById('hand-layout');
+    const elBtnPlay = document.getElementById('btn-play-card');
+    const elBtnSound = document.getElementById('btn-sound-toggle');
+    const elBtnShareTop = document.getElementById('btn-share-top');
+    const elBtnSeatsTop = document.getElementById('btn-seats-top');
+    const elReqBadge = document.getElementById('req-badge');
+    const elToast = document.getElementById('toast');
+
+    // Modals & Inputs
+    const elModalLogin = document.getElementById('modal-login');
+    const elModeBots = document.getElementById('mode-bots');
+    const elModeOnline = document.getElementById('mode-online');
+    const elInpName = document.getElementById('inp-name');
+    const elInpRoom = document.getElementById('inp-room');
+    const elInpPass = document.getElementById('inp-pass');
+    const elLoginErr = document.getElementById('login-err');
+    const elBtnJoin = document.getElementById('btn-join');
+
+    const elModalWaiting = document.getElementById('modal-waiting');
+    const elWaitingSeats = document.getElementById('waiting-seats-list');
+    const elBtnStart = document.getElementById('btn-start-game');
+    const elBtnCopyInvite = document.getElementById('btn-copy-invite');
+
+    const elModalMatchOver = document.getElementById('modal-match-over');
+    const elMatchOverSummary = document.getElementById('match-over-summary');
+    const elBtnReset = document.getElementById('btn-reset-match');
+
+    const elModalShare = document.getElementById('modal-share');
+    const elShareDesc = document.getElementById('share-desc');
+    const elShareLinkBox = document.getElementById('share-link-box');
+    const elBtnCloseShare = document.getElementById('btn-close-share');
+    const elBtnCopyLinkModal = document.getElementById('btn-copy-link-modal');
+    const elBtnWhatsApp = document.getElementById('btn-whatsapp-share');
+    const elPreviewPublishBox = document.getElementById('preview-publish-box');
+    const elBtnDownloadHtml = document.getElementById('btn-download-html');
+
+    const elModalSeats = document.getElementById('modal-seats');
+    const elBtnCloseSeats = document.getElementById('btn-close-seats');
+    const elSeatsStatusText = document.getElementById('seats-status-text');
+    const elJoinReqSection = document.getElementById('join-requests-section');
+    const elJoinReqList = document.getElementById('join-requests-list');
+    const elSeatsManageList = document.getElementById('seats-manage-list');
+    const elFullRoomActions = document.getElementById('full-room-actions');
+    const elWaitlistStatusMsg = document.getElementById('waitlist-status-msg');
+    const elBtnRequestJoin = document.getElementById('btn-request-join');
+    const elBtnWaitQueue = document.getElementById('btn-wait-queue');
+
+    // =========================================================================
+    // AUDIO & HINDI VOICE ENGINE
+    // =========================================================================
+    function playCardSound(type = 'throw') {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'deal') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(460, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'capture') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'alert') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.07);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {
+        // Ignore restricted audio context errors
+      }
+    }
+
+    function speakHindi(text) {
+      if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'hi-IN';
+        utter.rate = 0.96;
+        utter.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const hindiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi'));
+        if (hindiVoice) utter.voice = hindiVoice;
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech synthesis errors
+      }
+    }
+
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        elToast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // SHAREABLE LINK & DOWNLOAD UTILITIES
+    // =========================================================================
+    function isPublicHttpUrl() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname || '';
+      return (proto === 'http:' || proto === 'https:') && host !== '' && host !== 'null';
+    }
+
+    function getShareUrl() {
+      if (!isPublicHttpUrl()) return '';
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', roomCode);
+        return url.toString();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildInviteMessage() {
+      const url = getShareUrl();
+      if (url) {
+        return `Join my Dehla Pakad (Mindi) game!\nLink: ${url}\nRoom: ${roomCode}\nPassword: 12345`;
+      }
+      return `Join my Dehla Pakad (Mindi) game!\nRoom: ${roomCode}\nPassword: 12345`;
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function openShareModal() {
+      const url = getShareUrl();
+      elShareLinkBox.value = buildInviteMessage();
+
+      if (url) {
+        elShareDesc.textContent = 'Copy or share this link on WhatsApp so invited friends can join mid-game in place of a bot:';
+        elPreviewPublishBox.classList.add('hidden');
+      } else {
+        elShareDesc.textContent = 'You are in a private preview sandbox. Download index.html to host on GitHub Pages or Netlify Drop:';
+        elPreviewPublishBox.classList.remove('hidden');
+      }
+      elModalShare.classList.remove('hidden');
+    }
+
+    function downloadGameHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloaded index.html!');
+    }
+
+    // =========================================================================
+    // DECK & HELPER FUNCTIONS (Exact server.py rules)
+    // =========================================================================
+    function generateShuffledDeck() {
+      const deck = [];
+      for (const suit of SUITS) {
+        for (const rank of RANKS) {
+          deck.push({ suit, rank });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function getUniqueBotNames(existingNames, count = 3) {
+      let available = FUN_INDIAN_NAMES.filter(n => !existingNames.includes(n));
+      if (available.length < count) available = [...FUN_INDIAN_NAMES];
+      for (let i = available.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [available[i], available[j]] = [available[j], available[i]];
+      }
+      return available.slice(0, count);
+    }
+
+    function buildCardInnerHtml(card) {
+      const sym = SUIT_SYMBOLS[card.suit] || '';
+      return `
+        <span class="card-corner">
+          <span class="card-corner-rank">${card.rank}</span>
+          <span class="card-corner-suit">${sym}</span>
+        </span>
+        <span class="card-center-pip">${sym}</span>
+      `;
+    }
+
+    function clearLocalTimers() {
+      if (botTimer) clearTimeout(botTimer);
+      if (trickEvalTimer) clearTimeout(trickEvalTimer);
+      if (roundEndTimer) clearTimeout(roundEndTimer);
+      if (nextRoundTimer) clearTimeout(nextRoundTimer);
+      botTimer = trickEvalTimer = roundEndTimer = nextRoundTimer = null;
+    }
+
+    // =========================================================================
+    // SEATS, MID-GAME BOT TAKEOVER & FULL-ROOM WAITLIST
+    // =========================================================================
+    function getSeatsSnapshot() {
+      if (gameMode === 'bots' && localRoom) {
+        return [0, 1, 2, 3].map(s => ({
+          seat: s,
+          name: localRoom.seats[s].name,
+          isBot: !!localRoom.seats[s].is_bot
+        }));
+      }
+      return [0, 1, 2, 3].map(s => {
+        const name = onlineState.playersMap[s] || 'Waiting...';
+        const isBot = name === 'Waiting...' || FUN_INDIAN_NAMES.includes(name);
+        return { seat: s, name, isBot };
+      });
+    }
+
+    function updateRequestBadge() {
+      const count = pendingRequests.length;
+      if (count > 0) {
+        elReqBadge.textContent = String(count);
+        elReqBadge.classList.remove('hidden');
+      } else {
+        elReqBadge.classList.add('hidden');
+      }
+    }
+
+    function openSeatsModal() {
+      renderSeatsModal();
+      elModalSeats.classList.remove('hidden');
+    }
+
+    function renderSeatsModal() {
+      const seats = getSeatsSnapshot();
+      const humanCount = seats.filter(s => !s.isBot && s.name !== 'Waiting...').length;
+      const isRoomFull = humanCount >= 4;
+
+      updateRequestBadge();
+
+      if (pendingRequests.length > 0) {
+        elJoinReqSection.classList.remove('hidden');
+        elJoinReqList.innerHTML = '';
+        pendingRequests.forEach(req => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-slate-900/90 rounded-xl px-2.5 py-2 border border-amber-400/30';
+          row.innerHTML = `
+            <div class="text-xs font-bold text-white truncate">${req.name} <span class="text-amber-300">(Seat ${req.seat + 1})</span></div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" data-approve="${req.id}" class="bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-extrabold px-2 py-1 rounded-lg">Allow</button>
+              <button type="button" data-deny="${req.id}" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-2 py-1 rounded-lg">Deny</button>
+            </div>
+          `;
+          elJoinReqList.appendChild(row);
+        });
+
+        elJoinReqList.querySelectorAll('[data-approve]').forEach(btn => {
+          btn.addEventListener('click', () => approveJoinRequest(btn.getAttribute('data-approve')));
+        });
+        elJoinReqList.querySelectorAll('[data-deny]').forEach(btn => {
+          btn.addEventListener('click', () => denyJoinRequest(btn.getAttribute('data-deny')));
+        });
+      } else {
+        elJoinReqSection.classList.add('hidden');
+      }
+
+      elSeatsManageList.innerHTML = '';
+      seats.forEach(info => {
+        const isMe = info.seat === mySeat;
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-2xl px-3 py-2.5';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0';
+        left.innerHTML = `
+          <div class="text-xs font-extrabold text-white truncate">
+            Seat ${info.seat + 1}: ${info.name} ${isMe ? '<span class="text-emerald-300">(You)</span>' : ''}
+          </div>
+          <div class="text-[10px] ${info.isBot ? 'text-sky-300' : 'text-emerald-300'} font-semibold">
+            ${info.isBot ? '🤖 Bot Seat (Available for Friend)' : '🧑 Human Player'}
+          </div>
+        `;
+
+        const right = document.createElement('div');
+        right.className = 'flex gap-1.5 shrink-0';
+
+        if (isMe && gameMode === 'bots' && localRoom && localRoom.game_state === 'playing') {
+          const leaveBtn = document.createElement('button');
+          leaveBtn.type="button";
+          leaveBtn.className = 'bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl';
+          leaveBtn.textContent = 'Leave to Bot';
+          leaveBtn.addEventListener('click', leaveMySeatToBot);
+          right.appendChild(leaveBtn);
+        } else if (info.isBot && !isMe) {
+          const takeBtn = document.createElement('button');
+          takeBtn.type = 'button';
+          takeBtn.className = 'bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl';
+          takeBtn.textContent = 'Take Seat';
+          takeBtn.addEventListener('click', () => takeoverBotSeat(info.seat));
+          right.appendChild(takeBtn);
+        }
+
+        card.appendChild(left);
+        card.appendChild(right);
+        elSeatsManageList.appendChild(card);
+      });
+
+      if (isRoomFull) {
+        elFullRoomActions.classList.remove('hidden');
+        if (myRequestStatus === 'pending') {
+          elWaitlistStatusMsg.textContent = 'Request sent! Waiting for a seat or approval...';
+        } else if (myRequestStatus === 'waiting') {
+          elWaitlistStatusMsg.textContent = `You are in the waitlist queue (#${Math.max(1, waitlistQueue.length)}).`;
+        } else {
+          elWaitlistStatusMsg.textContent = 'Place a request to replace a player or wait in the queue.';
+        }
+      } else {
+        elFullRoomActions.classList.add('hidden');
+      }
+    }
+
+    function takeoverBotSeat(targetSeat) {
+      if (gameMode === 'bots' && localRoom) {
+        const friendName = prompt('Enter invited friend name to take this bot seat:', 'Friend');
+        if (!friendName || !friendName.trim()) return;
+        const cleanName = friendName.trim();
+
+        localRoom.seats[targetSeat] = { is_bot: false, name: cleanName };
+        showToast(`${cleanName} took Seat ${targetSeat + 1} (Bot replaced)!`);
+        renderSeatsModal();
+        renderFullLocalUI();
+      } else if (socket && socket.connected) {
+        socket.emit('join_room', {
+          room_code: roomCode,
+          player_name: playerName,
+          preferred_seat: targetSeat
+        });
+        showToast(`Requesting Seat ${targetSeat + 1}...`);
+      }
+    }
+
+    function leaveMySeatToBot() {
+      if (gameMode !== 'bots' || !localRoom) return;
+      const existingNames = Object.values(localRoom.seats).map(p => p.name);
+      const botName = getUniqueBotNames(existingNames, 1)[0];
+
+      if (waitlistQueue.length > 0) {
+        const nextFriend = waitlistQueue.shift();
+        localRoom.seats[mySeat] = { is_bot: false, name: nextFriend.name };
+        showToast(`You left. ${nextFriend.name} from waitlist took your seat!`);
+      } else {
+        localRoom.seats[mySeat] = { is_bot: true, name: botName };
+        showToast(`You left. ${botName} (Bot) took over and game continues!`);
+      }
+
+      myRequestStatus = null;
+      elModalSeats.classList.add('hidden');
+      renderFullLocalUI();
+
+      if (localRoom.game_state === 'playing' && localRoom.turn_idx === mySeat) {
+        promptLocalTurn();
+      }
+    }
+
+    function requestJoinFullRoom() {
+      const seats = getSeatsSnapshot();
+      const botSeat = seats.find(s => s.isBot);
+      const reqId = 'req_' + Date.now();
+      const reqName = playerName || 'Invited Friend';
+
+      if (gameMode === 'bots' && localRoom) {
+        pendingRequests.push({
+          id: reqId,
+          name: reqName,
+          seat: botSeat ? botSeat.seat : 1
+        });
+        myRequestStatus = 'pending';
+        updateRequestBadge();
+        showToast('Join request placed! Approve in Seats menu or wait.');
+        renderSeatsModal();
+      } else if (socket && socket.connected) {
+        socket.emit('request_join', { room_code: roomCode, player_name: reqName });
+        myRequestStatus = 'pending';
+        showToast('Join request sent to room!');
+        renderSeatsModal();
+      }
+    }
+
+    function waitInQueue() {
+      const reqName = playerName || 'Invited Friend';
+      if (!waitlistQueue.some(w => w.name === reqName)) {
+        waitlistQueue.push({ id: 'wait_' + Date.now(), name: reqName });
+      }
+      myRequestStatus = 'waiting';
+      showToast('Added to waitlist queue. You will be notified when a seat opens.');
+      renderSeatsModal();
+    }
+
+    function approveJoinRequest(reqId) {
+      const idx = pendingRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = pendingRequests.splice(idx, 1)[0];
+      updateRequestBadge();
+
+      if (gameMode === 'bots' && localRoom) {
+        const targetSeat = localRoom.seats[req.seat]?.is_bot
+          ? req.seat
+          : [1, 2, 3, 0].find(s => localRoom.seats[s].is_bot) ?? 1;
+        localRoom.seats[targetSeat] = { is_bot: false, name: req.name };
+        showToast(`${req.name} approved into Seat ${targetSeat + 1}!`);
+        renderSeatsModal();
+        renderFullLocalUI();
+      } else if (socket && socket.connected) {
+        socket.emit('approve_join_request', { room_code: roomCode, request_id: reqId });
+      }
+    }
+
+    function denyJoinRequest(reqId) {
+      pendingRequests = pendingRequests.filter(r => r.id !== reqId);
+      myRequestStatus = null;
+      updateRequestBadge();
+      showToast('Join request declined.');
+      renderSeatsModal();
+    }
+
+    // =========================================================================
+    // LOCAL BOT ENGINE (100% Exact Port of server.py)
+    // =========================================================================
+    function initLocalWaitingRoom() {
+      clearLocalTimers();
+      mySeat = 0;
+      localRoom = {
+        seats: {
+          0: { is_bot: false, name: playerName },
+          1: { is_bot: true, name: 'Waiting...' },
+          2: { is_bot: true, name: 'Waiting...' },
+          3: { is_bot: true, name: 'Waiting...' }
+        },
+        game_state: 'waiting',
+        dealer_seat: 0,
+        match_stats: { games_played: 0, draws: 0, kots: { 0: 0, 1: 0 } },
+        hands: { 0: [], 1: [], 2: [], 3: [] },
+        deck: [],
+        turn_idx: -1,
+        trick_number: 1,
+        trick: [],
+        table_cards: [],
+        captured_cards: { 0: [], 1: [] },
+        previous_winner_seat: null,
+        lead_suit: null,
+        trump_suit: null,
+        phase: 1,
+        pending_phase_2: false
+      };
+
+      renderWaitingRoom({ 0: playerName, 1: 'Waiting...', 2: 'Waiting...', 3: 'Waiting...' });
+      elModalWaiting.classList.remove('hidden');
+      renderFullLocalUI();
+    }
+
+    function startLocalGameFromWaiting() {
+      if (!localRoom || localRoom.game_state !== 'waiting') return;
+      const botNames = getUniqueBotNames([playerName], 3);
+      localRoom.seats[1] = { is_bot: true, name: botNames[0] };
+      localRoom.seats[2] = { is_bot: true, name: botNames[1] };
+      localRoom.seats[3] = { is_bot: true, name: botNames[2] };
+
+      elModalWaiting.classList.add('hidden');
+      startLocalMindiRound();
+    }
+
+    function startLocalMindiRound() {
+      clearLocalTimers();
+      const r = localRoom;
+      r.game_state = 'playing';
+      r.deck = generateShuffledDeck();
+      r.turn_idx = (r.dealer_seat + 1) % 4;
+      r.hands = { 0: [], 1: [], 2: [], 3: [] };
+      r.trick_number = 1;
+      r.trick = [];
+      r.table_cards = [];
+      r.captured_cards = { 0: [], 1: [] };
+      r.previous_winner_seat = null;
+      r.lead_suit = null;
+      r.trump_suit = null;
+      r.phase = 1;
+      r.pending_phase_2 = false;
+
+      selectedCard = null;
+      cheatHintValidCards = null;
+      lastRenderedTableKey = '';
+      elInfo.textContent = 'Chaliye ab cards ko bantiye!';
+      speakHindi('Chaliye ab cards ko bantiye');
+
+      for (let s = 0; s < 4; s++) {
+        r.hands[s] = r.deck.splice(r.deck.length - 5, 5);
+      }
+
+      playDealSequenceSound(5);
+      renderFullLocalUI(true);
+      promptLocalTurn();
+    }
+
+    function promptLocalTurn() {
+      const r = localRoom;
+      if (!r || r.game_state !== 'playing') return;
+      renderFullLocalUI();
+
+      const currentPlayer = r.seats[r.turn_idx];
+      if (currentPlayer && currentPlayer.is_bot) {
+        botTimer = setTimeout(() => {
+          localBotPlay();
+        }, 950);
+      }
+    }
+
+    function localBotPlay() {
+      const r = localRoom;
+      if (!r || r.game_state !== 'playing') return;
+      const seat = r.turn_idx;
+      const hand = r.hands[seat];
+      if (!hand || hand.length === 0) return;
+
+      let validCards = hand;
+      if (r.lead_suit !== null) {
+        const following = hand.filter(c => c.suit === r.lead_suit);
+        if (following.length > 0) validCards = following;
+      }
+
+      const chosen = validCards[Math.floor(Math.random() * validCards.length)];
+      processLocalPlayedCard(seat, chosen);
+    }
+
+    function processLocalPlayedCard(seat, playedCard) {
+      const r = localRoom;
+      const idx = r.hands[seat].findIndex(c => c.rank === playedCard.rank && c.suit === playedCard.suit);
+      if (idx === -1) return;
+
+      r.hands[seat].splice(idx, 1);
+      r.trick.push({ seat, card: playedCard });
+
+      if (r.lead_suit === null) {
+        r.lead_suit = playedCard.suit;
+      } else if (playedCard.suit !== r.lead_suit && r.trump_suit === null) {
+        r.trump_suit = playedCard.suit;
+        r.pending_phase_2 = true;
+        showToast(`Trump Revealed: ${r.trump_suit} ${SUIT_SYMBOLS[r.trump_suit]}`);
+      }
+
+      elInfo.textContent = '';
+      renderFullLocalUI();
+
+      if (r.trick.length === 4) {
+        trickEvalTimer = setTimeout(() => {
+          evaluateLocalTrick();
+        }, 1400);
+      } else {
+        r.turn_idx = (r.turn_idx + 1) % 4;
+        promptLocalTurn();
+      }
+    }
+
+    function evaluateLocalTrick() {
+      const r = localRoom;
+      if (!r || r.trick.length < 4) return;
+
+      const trick = r.trick;
+      let winningCard = trick[0];
+      for (let i = 1; i < trick.length; i++) {
+        const item = trick[i];
+        const cSuit = item.card.suit;
+        const cVal = RANK_VALUES[item.card.rank];
+        const wSuit = winningCard.card.suit;
+        const wVal = RANK_VALUES[winningCard.card.rank];
+
+        if (
+          (cSuit === r.trump_suit && wSuit !== r.trump_suit) ||
+          (cSuit === r.trump_suit && wSuit === r.trump_suit && cVal > wVal) ||
+          (cSuit === r.lead_suit && wSuit === r.lead_suit && cVal > wVal)
+        ) {
+          winningCard = item;
+        }
+      }
+
+      const winnerSeat = winningCard.seat;
+      const winnerTeam = winnerSeat % 2;
+      const winnerName = r.seats[winnerSeat].name;
+
+      r.table_cards.push(...trick.map(t => ({ seat: t.seat, card: t.card })));
+      r.trick = [];
+      r.lead_suit = null;
+
+      if (winnerSeat === r.previous_winner_seat || r.trick_number === 13) {
+        r.captured_cards[winnerTeam].push(...r.table_cards.map(e => e.card));
+        r.table_cards = [];
+        r.previous_winner_seat = null;
+        elInfo.textContent = `Hand goes to ${winnerName}!`;
+        animateTableCollectionToSeat(winnerSeat);
+        playCardSound('capture');
+        speakHindi(`Hand goes to ${winnerName}`);
+      } else {
+        r.previous_winner_seat = winnerSeat;
+        elInfo.textContent = `${winnerName} won trick (${r.table_cards.length} cards on table)`;
+      }
+
+      r.trick_number += 1;
+
+      if (r.pending_phase_2) {
+        r.phase = 2;
+        r.pending_phase_2 = false;
+        for (let s = 0; s < 4; s++) {
+          const extra = r.deck.splice(r.deck.length - 8, 8);
+          r.hands[s].push(...extra);
+        }
+        playDealSequenceSound(6);
+      }
+
+      renderFullLocalUI(r.phase === 2);
+
+      if (r.trick_number > 13) {
+        roundEndTimer = setTimeout(() => {
+          evaluateLocalRoundEnd();
+        }, 1800);
+      } else {
+        r.turn_idx = winnerSeat;
+        promptLocalTurn();
+      }
+    }
+
+    function evaluateLocalRoundEnd() {
+      const r = localRoom;
+      if (!r) return;
+
+      const tens = { 0: 0, 1: 0 };
+      [0, 1].forEach(team => {
+        (r.captured_cards[team] || []).forEach(card => {
+          if (card.rank === '10') tens[team] += 1;
+        });
+      });
+
+      const dTeam = r.dealer_seat % 2;
+      const ndTeam = dTeam === 0 ? 1 : 0;
+      let nextDealerTeam = dTeam;
+      let coatTeamIdx = null;
+
+      if (tens[dTeam] === 4) {
+        r.match_stats.kots[dTeam] += 1;
+        nextDealerTeam = ndTeam;
+        coatTeamIdx = dTeam;
+      } else if (tens[ndTeam] === 4) {
+        r.match_stats.kots[ndTeam] += 1;
+        nextDealerTeam = dTeam;
+        coatTeamIdx = ndTeam;
+      } else if (tens[dTeam] === 1) {
+        nextDealerTeam = dTeam;
+      } else if (tens[ndTeam] === 1) {
+        nextDealerTeam = ndTeam;
+      } else if (tens[0] === 2 && tens[1] === 2) {
+        r.match_stats.draws += 1;
+        const t0H = Math.floor(r.captured_cards[0].length / 4);
+        const t1H = Math.floor(r.captured_cards[1].length / 4);
+        const dH = dTeam === 0 ? t0H : t1H;
+        const ndH = dTeam === 0 ? t1H : t0H;
+        nextDealerTeam = dH < ndH ? dTeam : ndTeam;
+      }
+
+      r.match_stats.games_played += 1;
+
+      const t0Hands = Math.floor(r.captured_cards[0].length / 4);
+      const t1Hands = Math.floor(r.captured_cards[1].length / 4);
+      const t0Label = `${r.seats[0].name} & ${r.seats[2].name}`;
+      const t1Label = `${r.seats[1].name} & ${r.seats[3].name}`;
+
+      let speech = `Ye game khatam hua aur haath ka result ye hai. Team 1 ${t0Hands} haath, Team 2 ${t1Hands} haath.`;
+      let banner = `Game ${r.match_stats.games_played} done: T1 ${t0Hands} hands - T2 ${t1Hands} hands`;
+
+      if (coatTeamIdx !== null) {
+        const coatTeamName = coatTeamIdx === 0 ? t0Label : t1Label;
+        speech += ` Ye coatpeace ho gaya ${coatTeamName} ke team ka!`;
+        banner = `Cote peace! ${coatTeamName} (${t0Hands}-${t1Hands})`;
+      }
+
+      elInfo.textContent = banner;
+      speakHindi(speech);
+      renderFullLocalUI();
+
+      if (r.match_stats.games_played >= 10) {
+        r.game_state = 'match_over';
+        elMatchOverSummary.textContent =
+          `${t0Label}: ${r.match_stats.kots[0]} Coats | ${t1Label}: ${r.match_stats.kots[1]} Coats | Draws: ${r.match_stats.draws}`;
+        elModalMatchOver.classList.remove('hidden');
+        return;
+      }
+
+      if (nextDealerTeam === dTeam) {
+        r.dealer_seat = (r.dealer_seat + 2) % 4;
+      } else {
+        r.dealer_seat = (r.dealer_seat + 1) % 4;
+      }
+
+      nextRoundTimer = setTimeout(() => {
+        startLocalMindiRound();
+      }, 4200);
+    }
+
+    function renderFullLocalUI(animateDeal = false) {
+      const r = localRoom;
+      if (!r) return;
+
+      renderTrumpBadge(r.trump_suit);
+
+      const p0 = r.seats[0].name, p1 = r.seats[1].name, p2 = r.seats[2].name, p3 = r.seats[3].name;
+      renderScoreboard({
+        games_played: r.match_stats.games_played,
+        draws: r.match_stats.draws,
+        t0_name: `${p0} & ${p2}`,
+        t1_name: `${p1} & ${p3}`,
+        t0_coats: r.match_stats.kots[0],
+        t1_coats: r.match_stats.kots[1],
+        t0_tricks: Math.floor(r.captured_cards[0].length / 4),
+        t1_tricks: Math.floor(r.captured_cards[1].length / 4)
+      });
+
+      const playersMap = { 0: p0, 1: p1, 2: p2, 3: p3 };
+      renderSeats(playersMap, r.turn_idx);
+      renderTableCards(r.table_cards, r.trick);
+
+      const canPlay = r.game_state === 'playing' && r.turn_idx === mySeat && r.trick.length < 4;
+      renderHand(r.hands[mySeat] || [], r.trump_suit, canPlay, animateDeal);
+    }
+
+    // =========================================================================
+    // ONLINE MULTIPLAYER ENGINE (Connects to your live Render Socket.IO server)
+    // =========================================================================
+    function connectOnlineServer() {
+      if (typeof io === 'undefined') {
+        elLoginErr.textContent = 'Socket.IO failed to load. Switch to Play vs Bots.';
+        return;
+      }
+
+      elLoginErr.textContent = 'Connecting to live server...';
+      elBtnJoin.disabled = true;
+
+      if (socket) {
+        try { socket.disconnect(); } catch (e) {}
+      }
+
+      socket = io(LIVE_SERVER_URL, {
+        transports: ['websocket', 'polling'],
+        timeout: 12000
+      });
+
+      const connectFailTimer = setTimeout(() => {
+        if (socket && !socket.connected) {
+          elBtnJoin.disabled = false;
+          elLoginErr.textContent = 'Server is waking up or offline. Try again or use "Play vs Bots".';
+        }
+      }, 10000);
+
+      socket.on('connect', () => {
+        clearTimeout(connectFailTimer);
+        elBtnJoin.disabled = false;
+        elLoginErr.textContent = '';
+        elModalLogin.classList.add('hidden');
+        socket.emit('join_room', { room_code: roomCode, player_name: playerName });
+        showToast(`Connected to room ${roomCode}`);
+      });
+
+      socket.on('connect_error', () => {
+        clearTimeout(connectFailTimer);
+        elBtnJoin.disabled = false;
+        elLoginErr.textContent = 'Connection failed! Switch to "Play vs Bots" to play immediately.';
+      });
+
+      socket.on('room_info', (data) => {
+        const players = data.players || {};
+        onlineState.playersMap = {};
+        Object.keys(players).forEach(k => {
+          const seatNum = parseInt(k, 10);
+          onlineState.playersMap[seatNum] = players[k];
+          if (players[k] === playerName) mySeat = seatNum;
+        });
+        renderWaitingRoom(onlineState.playersMap);
+        renderSeats(onlineState.playersMap, onlineState.turnSeat);
+        if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
+      });
+
+      socket.on('can_start_game', () => {
+        onlineState.isHost = true;
+        renderWaitingRoom(onlineState.playersMap);
+        elModalWaiting.classList.remove('hidden');
+      });
+
+      socket.on('new_round', () => {
+        elModalWaiting.classList.add('hidden');
+        onlineState.tableCards = [];
+        onlineState.trickCards = [];
+        onlineState.hand = [];
+        selectedCard = null;
+        cheatHintValidCards = null;
+        lastRenderedTableKey = '';
+        elInfo.textContent = 'Chaliye ab cards ko bantiye!';
+        speakHindi('Chaliye ab cards ko bantiye');
+        renderTableCards([], []);
+        renderHand([], onlineState.trumpSuit, false);
+      });
+
+      socket.on('score_update', (data) => {
+        if (data && 'games_played' in data) {
+          renderScoreboard(data);
+        }
+      });
+
+      socket.on('trump_revealed', (data) => {
+        onlineState.trumpSuit = data.trump || null;
+        renderTrumpBadge(onlineState.trumpSuit);
+        renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
+      });
+
+      socket.on('receive_cards', (data) => {
+        if (data.phase === 1) {
+          onlineState.hand = data.hand || [];
+        } else {
+          onlineState.hand = onlineState.hand.concat(data.hand || []);
+        }
+        renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat, true);
+      });
+
+      socket.on('turn_update', (data) => {
+        onlineState.turnSeat = parseInt(data.turn_seat, 10);
+        renderSeats(onlineState.playersMap, onlineState.turnSeat);
+        renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
+      });
+
+      socket.on('cheating_alert', (data) => {
+        elInfo.textContent = 'Kripya sahi card fekiye! ' + (data.msg || '');
+        playCardSound('alert');
+        speakHindi('Kripya sahi card fekiye');
+        cheatHintValidCards = data.valid_cards || [];
+        renderHand(onlineState.hand, onlineState.trumpSuit, true);
+      });
+
+      socket.on('card_played', (data) => {
+        const seat = parseInt(data.seat, 10);
+        const parts = (data.msg || '').split(' played ')[1]?.split(' of ');
+        if (!parts || parts.length < 2) return;
+        const card = { rank: parts[0], suit: parts[1] };
+
+        if (seat === mySeat) {
+          onlineState.hand = onlineState.hand.filter(c => !(c.rank === card.rank && c.suit === card.suit));
+          selectedCard = null;
+          cheatHintValidCards = null;
+          elBtnPlay.disabled = true;
+        }
+
+        if (onlineState.trickCards.length >= 4) {
+          onlineState.tableCards.push(...onlineState.trickCards);
+          onlineState.trickCards = [];
+        }
+        onlineState.trickCards.push({ seat, card });
+        elInfo.textContent = '';
+
+        renderTableCards(onlineState.tableCards, onlineState.trickCards);
+        renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
+      });
+
+      socket.on('table_cleared', (data) => {
+        const winnerSeat = data && typeof data.winner_seat === 'number'
+          ? data.winner_seat
+          : (data && data.team === 0 ? 0 : 1);
+        animateTableCollectionToSeat(winnerSeat);
+        playCardSound('capture');
+        setTimeout(() => {
+          onlineState.tableCards = [];
+          onlineState.trickCards = [];
+          lastRenderedTableKey = '';
+          renderTableCards([], []);
+          const teamLabel = data && data.team === 0 ? 'Team 1' : 'Team 2';
+          elInfo.textContent = `Hand goes to ${teamLabel}!`;
+          speakHindi(`Hand goes to ${teamLabel}`);
+        }, 580);
+      });
+
+      socket.on('join_request', (data) => {
+        if (data && data.id && data.name) {
+          pendingRequests.push({ id: data.id, name: data.name, seat: data.seat ?? 1 });
+          updateRequestBadge();
+          showToast(`${data.name} requested to join the game!`);
+          if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
+        }
+      });
+
+      socket.on('spectator_alert', (data) => {
+        if (data && data.msg) showToast(data.msg);
+      });
+
+      socket.on('error', (data) => {
+        if (!data || !data.msg) return;
+        showToast(data.msg);
+        if (data.msg.toLowerCase().includes('full')) {
+          openSeatsModal();
+        }
+      });
+    }
+
+    // =========================================================================
+    // SHARED UI RENDERERS
+    // =========================================================================
+    function renderWaitingRoom(playersMap) {
+      elWaitingSeats.innerHTML = '';
+      for (let s = 0; s < 4; s++) {
+        const name = playersMap[s] || 'Waiting...';
+        const isWaiting = name === 'Waiting...';
+        const div = document.createElement('div');
+        div.className = `rounded-xl px-2.5 py-2 border ${
+          isWaiting ? 'bg-slate-800/60 border-slate-700 text-slate-400' : 'bg-emerald-900/40 border-emerald-500/40 text-emerald-200 font-bold'
+        }`;
+        div.textContent = `Seat ${s + 1}: ${name}`;
+        elWaitingSeats.appendChild(div);
+      }
+    }
+
+    function renderTrumpBadge(trumpSuit) {
+      if (trumpSuit) {
+        const isRed = trumpSuit === 'Hearts' || trumpSuit === 'Diamonds';
+        elTrump.textContent = `Trump: ${trumpSuit} ${SUIT_SYMBOLS[trumpSuit]}`;
+        elTrump.style.color = isRed ? '#ff6b6b' : '#ffffff';
+      } else {
+        elTrump.textContent = 'Trump: Hidden';
+        elTrump.style.color = '#ffffff';
+      }
+    }
+
+    function renderScoreboard(data) {
+      if (!data) return;
+      elTotal.textContent = `Total game: ${data.games_played ?? 0}/10  -  Draw game: ${data.draws ?? 0}`;
+      elT0Name.textContent = data.t0_name || 'Team 1';
+      elT1Name.textContent = data.t1_name || 'Team 2';
+      elT0Coat.textContent = String(data.t0_coats ?? 0);
+      elT1Coat.textContent = String(data.t1_coats ?? 0);
+      elT0Hand.textContent = `${data.t0_tricks ?? 0} hands`;
+      elT1Hand.textContent = `${data.t1_tricks ?? 0} hands`;
+    }
+
+    function renderSeats(playersMap, turnSeat) {
+      const seatEls = [elBottom, elLeft, elTop, elRight];
+      for (let rel = 0; rel < 4; rel++) {
+        const seatIdx = (mySeat + rel) % 4;
+        const rawName = (playersMap && playersMap[seatIdx]) || 'Waiting...';
+        const isTurn = Number(turnSeat) === seatIdx;
+        const label = rel === 0 ? `${rawName} (You)` : rawName;
+        const el = seatEls[rel];
+        el.textContent = isTurn ? `${label} >> TURN` : label;
+        el.classList.toggle('active-turn', isTurn);
+      }
+    }
+
+    function playDealSequenceSound(count = 5) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => playCardSound('deal'), i * 75);
+      }
+    }
+
+    function animateTableCollectionToSeat(winnerSeat) {
+      const relSeat = ((Number(winnerSeat) || 0) - mySeat + 4) % 4;
+      const targets = {
+        0: { cx: '0px', cy: '175px' },
+        1: { cx: '-185px', cy: '0px' },
+        2: { cx: '0px', cy: '-175px' },
+        3: { cx: '185px', cy: '0px' }
+      };
+      const t = targets[relSeat] || targets[0];
+      const cards = elTableCardsLayer.querySelectorAll('.table-card');
+      cards.forEach((card, idx) => {
+        card.style.setProperty('--cx', t.cx);
+        card.style.setProperty('--cy', t.cy);
+        card.style.animationDelay = `${Math.min(idx * 25, 160)}ms`;
+        card.classList.remove('pos-rel-0', 'pos-rel-1', 'pos-rel-2', 'pos-rel-3');
+        card.classList.add('collecting-anim');
+      });
+    }
+
+    function renderTableCards(prevCards, trickCards) {
+      const prev = prevCards || [];
+      const trick = trickCards || [];
+      const key =
+        prev.map((p, i) => `p${i}:${p.seat}:${p.card.rank}${p.card.suit}`).join('|') +
+        '||' +
+        trick.map((t, i) => `t${i}:${t.seat}:${t.card.rank}${t.card.suit}`).join('|');
+
+      if (key === lastRenderedTableKey) return;
+
+      const prevCountBefore = lastRenderedTableKey
+        ? (lastRenderedTableKey.split('||')[1] || '').split('|').filter(Boolean).length
+        : 0;
+      const isNewTrickThrow = trick.length > prevCountBefore;
+
+      lastRenderedTableKey = key;
+
+      if (isNewTrickThrow) playCardSound('throw');
+
+      const totalOnTable = prev.length + trick.length;
+      if (prev.length > 0) {
+        elPileBadge.textContent = `Pile: ${totalOnTable} cards`;
+        elPileBadge.classList.remove('hidden');
+      } else {
+        elPileBadge.classList.add('hidden');
+      }
+
+      elTableCardsLayer.innerHTML = '';
+
+      const baseOffsets = {
+        0: { x: -29, y: 12 },
+        1: { x: -78, y: -40 },
+        2: { x: -29, y: -92 },
+        3: { x: 20, y: -40 }
+      };
+
+      prev.forEach((entry, idx) => {
+        const relSeat = (entry.seat - mySeat + 4) % 4;
+        const isRed = entry.card.suit === 'Hearts' || entry.card.suit === 'Diamonds';
+        const layer = Math.floor(idx / 4);
+        const jitterX = ((layer % 3) - 1) * 5;
+        const jitterY = ((layer % 3) - 1) * 4;
+        const rot = ((idx % 5) - 2) * 3;
+        const off = baseOffsets[relSeat] || baseOffsets[0];
+
+        const div = document.createElement('div');
+        div.className = `playing-card table-card stacked-prev ${isRed ? 'red' : 'black'}`;
+        div.style.zIndex = String(2 + idx);
+        div.style.transform = `translate(${off.x + jitterX}px, ${off.y + jitterY}px) rotate(${rot}deg) scale(0.92)`;
+        div.innerHTML = buildCardInnerHtml(entry.card);
+        elTableCardsLayer.appendChild(div);
+      });
+
+      trick.forEach((item, idx) => {
+        const relSeat = (item.seat - mySeat + 4) % 4;
+        const isRed = item.card.suit === 'Hearts' || item.card.suit === 'Diamonds';
+        const isNewestThrownCard = isNewTrickThrow && idx === trick.length - 1;
+        const div = document.createElement('div');
+        div.className = `playing-card table-card ${isRed ? 'red' : 'black'} ${isNewestThrownCard ? `pos-rel-${relSeat}` : ''}`;
+        div.style.zIndex = String(40 + idx);
+        if (!isNewestThrownCard) {
+          const off = baseOffsets[relSeat] || baseOffsets[0];
+          div.style.transform = `translate(${off.x}px, ${off.y}px) scale(1)`;
+        }
+        div.innerHTML = buildCardInnerHtml(item.card);
+        elTableCardsLayer.appendChild(div);
+      });
+    }
+
+    function renderHand(cards, trumpSuit, canPlay, animateDeal = false) {
+      const sorted = [...(cards || [])].sort((a, b) => {
+        const aTrump = a.suit === trumpSuit ? 0 : 1;
+        const bTrump = b.suit === trumpSuit ? 0 : 1;
+        if (aTrump !== bTrump) return aTrump - bTrump;
+        if (SUIT_SORT_ORDER[a.suit] !== SUIT_SORT_ORDER[b.suit]) {
+          return SUIT_SORT_ORDER[a.suit] - SUIT_SORT_ORDER[b.suit];
+        }
+        return RANK_ORDER[b.rank] - RANK_ORDER[a.rank];
+      });
+
+      if (selectedCard && !sorted.some(c => c.rank === selectedCard.rank && c.suit === selectedCard.suit)) {
+        selectedCard = null;
+      }
+
+      elBtnPlay.disabled = !(selectedCard && canPlay);
+      elHandLayout.innerHTML = '';
+      elHandLayout.classList.toggle('compact-hand', sorted.length > 10);
+
+      let rows = [];
+      if (sorted.length <= 5) {
+        rows = [sorted];
+      } else if (sorted.length <= 10) {
+        rows = [sorted.slice(0, 5), sorted.slice(5)];
+      } else {
+        const splitIdx = Math.ceil(sorted.length / 2);
+        rows = [sorted.slice(0, splitIdx), sorted.slice(splitIdx)];
+      }
+
+      let cardIndex = 0;
+      rows.forEach(rowCards => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'hand-row';
+
+        rowCards.forEach(card => {
+          const isRed = card.suit === 'Hearts' || card.suit === 'Diamonds';
+          const isSelected = selectedCard && selectedCard.rank === card.rank && selectedCard.suit === card.suit;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = `playing-card hand-card ${isRed ? 'red' : 'black'}`;
+          if (animateDeal) cls += ' deal-anim';
+          if (isSelected) cls += ' selected';
+
+          if (cheatHintValidCards) {
+            const isValid = cheatHintValidCards.some(v => v.rank === card.rank && v.suit === card.suit);
+            cls += isValid ? ' valid-hint' : ' dimmed';
+          }
+
+          if (animateDeal) {
+            btn.style.animationDelay = `${Math.min(cardIndex * 45, 450)}ms`;
+          }
+          cardIndex += 1;
+
+          btn.className = cls;
+          btn.innerHTML = buildCardInnerHtml(card);
+
+          btn.addEventListener('click', () => {
+            selectedCard = card;
+            cheatHintValidCards = null;
+            elInfo.textContent = '';
+            renderHand(cards, trumpSuit, canPlay, false);
+          });
+
+          rowDiv.appendChild(btn);
+        });
+
+        elHandLayout.appendChild(rowDiv);
+      });
+    }
+
+    // =========================================================================
+    // USER ACTIONS & EVENT LISTENERS
+    // =========================================================================
+    function setModeUI(mode) {
+      gameMode = mode;
+      if (mode === 'bots') {
+        elModeBots.className = 'py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition';
+        elModeOnline.className = 'py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+      } else {
+        elModeOnline.className = 'py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition';
+        elModeBots.className = 'py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+      }
+      elLoginErr.textContent = '';
+    }
+
+    function handleJoin() {
+      const pass = elInpPass.value.trim();
+      if (pass !== '12345') {
+        elLoginErr.textContent = 'Incorrect Password! (Use 12345)';
+        playCardSound('alert');
+        return;
+      }
+
+      const rawName = elInpName.value.trim();
+      playerName = rawName || 'Desi Hero';
+      const rawRoom = elInpRoom.value.trim().toUpperCase();
+      roomCode = rawRoom || 'MNDI-4921';
+      elLoginErr.textContent = '';
+
+      playCardSound('throw');
+
+      if (gameMode === 'bots') {
+        elModalLogin.classList.add('hidden');
+        initLocalWaitingRoom();
+      } else {
+        connectOnlineServer();
+      }
+    }
+
+    function handlePlayCard() {
+      if (!selectedCard) return;
+
+      if (gameMode === 'bots') {
+        const r = localRoom;
+        if (!r || r.game_state !== 'playing' || r.turn_idx !== mySeat || r.trick.length >= 4) {
+          elInfo.textContent = 'Wait for your turn!';
+          return;
+        }
+
+        const myHand = r.hands[mySeat] || [];
+        if (r.lead_suit !== null && selectedCard.suit !== r.lead_suit) {
+          const validCards = myHand.filter(c => c.suit === r.lead_suit);
+          if (validCards.length > 0) {
+            elInfo.textContent = `Kripya sahi card fekiye! Play a ${r.lead_suit} card.`;
+            playCardSound('alert');
+            speakHindi('Kripya sahi card fekiye');
+            cheatHintValidCards = validCards;
+            renderHand(myHand, r.trump_suit, true);
+            return;
+          }
+        }
+
+        const cardToPlay = { ...selectedCard };
+        selectedCard = null;
+        cheatHintValidCards = null;
+        elBtnPlay.disabled = true;
+        processLocalPlayedCard(mySeat, cardToPlay);
+      } else {
+        if (socket && socket.connected) {
+          socket.emit('play_card', {
+            room_code: roomCode,
+            card: { rank: selectedCard.rank, suit: selectedCard.suit }
+          });
+        }
+      }
+    }
+
+    elModeBots.addEventListener('click', () => setModeUI('bots'));
+    elModeOnline.addEventListener('click', () => setModeUI('online'));
+    elBtnJoin.addEventListener('click', handleJoin);
+    elInpPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleJoin(); });
+
+    elBtnStart.addEventListener('click', () => {
+      if (gameMode === 'bots') {
+        startLocalGameFromWaiting();
+      } else if (socket && socket.connected) {
+        socket.emit('start_game', { room_code: roomCode });
+        elModalWaiting.classList.add('hidden');
+      }
+    });
+
+    elBtnPlay.addEventListener('click', handlePlayCard);
+
+    elBtnReset.addEventListener('click', () => {
+      elModalMatchOver.classList.add('hidden');
+      if (gameMode === 'bots') {
+        localRoom.match_stats = { games_played: 0, draws: 0, kots: { 0: 0, 1: 0 } };
+        localRoom.dealer_seat = 0;
+        startLocalMindiRound();
+      }
+    });
+
+    elBtnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      elBtnSound.textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      showToast(soundEnabled ? 'Hindi voice & sounds ON' : 'Sound muted');
+    });
+
+    elBtnShareTop.addEventListener('click', openShareModal);
+    elBtnCopyInvite.addEventListener('click', openShareModal);
+    elBtnCloseShare.addEventListener('click', () => elModalShare.classList.add('hidden'));
+
+    elBtnSeatsTop.addEventListener('click', openSeatsModal);
+    elBtnCloseSeats.addEventListener('click', () => elModalSeats.classList.add('hidden'));
+    elBtnRequestJoin.addEventListener('click', requestJoinFullRoom);
+    elBtnWaitQueue.addEventListener('click', waitInQueue);
+
+    elBtnCopyLinkModal.addEventListener('click', () => {
+      const ok = copyTextFallback(elShareLinkBox.value);
+      showToast(ok ? 'Invite copied to clipboard!' : 'Select & copy the text above');
+    });
+
+    elBtnWhatsApp.addEventListener('click', () => {
+      const text = encodeURIComponent(elShareLinkBox.value);
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+    });
+
+    elBtnDownloadHtml.addEventListener('click', downloadGameHtml);
+
+    // =========================================================================
+    // INITIALIZATION (Auto-detect ?room= from URL)
+    // =========================================================================
+    window.addEventListener('load', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom && urlRoom.trim()) {
+          roomCode = urlRoom.trim().toUpperCase();
+          elInpRoom.value = roomCode;
+          setModeUI('online');
+        }
+      } catch (e) {
+        // Ignore URL parsing errors in sandboxed iframes
+      }
+    });
+  </script>
+</body>
+</html>
