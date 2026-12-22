@@ -3,14 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.socket.io https://dahla-pakkad.onrender.com wss://dahla-pakkad.onrender.com https://wa.me; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.socket.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://dahla-pakkad.onrender.com wss://dahla-pakkad.onrender.com; media-src 'self' blob:; img-src 'self' data:;" />
   <title>Dehla Pakad (Mindi) Multiplayer</title>
-  <!-- Tailwind CSS for responsive layout helpers -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Socket.IO v4 client (matches python-socketio v5 / ASGI server.py) -->
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
 
   <style>
@@ -44,7 +42,6 @@
       color: #ffffff;
     }
 
-    /* Main mobile-first app shell (centered nicely on PC too) */
     #app-shell {
       position: relative;
       width: 100%;
@@ -60,10 +57,9 @@
       overflow: hidden;
     }
 
-    /* Top icon buttons */
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -71,7 +67,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
       position: relative;
@@ -80,8 +76,16 @@
       transform: scale(0.92);
       background: rgba(255, 255, 255, 0.2);
     }
+    .icon-btn.voice-active {
+      background: rgba(22, 163, 74, 0.85);
+      border-color: #86efac;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.7);
+    }
+    .icon-btn.voice-muted {
+      background: rgba(220, 38, 38, 0.75);
+      border-color: #fca5a5;
+    }
 
-    /* Scoreboard panel */
     #score-panel {
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -91,7 +95,6 @@
       backdrop-filter: blur(4px);
     }
 
-    /* Live Host Admission Banner */
     #host-admit-banner {
       margin-top: 4px;
       background: linear-gradient(90deg, rgba(180, 83, 9, 0.92), rgba(146, 64, 14, 0.92));
@@ -101,7 +104,6 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
 
-    /* Oval Card Table Stage */
     #table-stage {
       position: relative;
       flex: 1 1 auto;
@@ -129,7 +131,6 @@
       overflow: visible;
     }
 
-    /* Seat labels positioned cleanly around the oval table */
     .seat-badge {
       position: absolute;
       z-index: 20;
@@ -142,7 +143,7 @@
       line-height: 1.2;
       color: #f8fafc;
       text-align: center;
-      max-width: 128px;
+      max-width: 138px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -157,51 +158,15 @@
       transform: scale(1.04);
     }
 
-    #seat-top {
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    #seat-top.active-turn {
-      transform: translateX(-50%) scale(1.04);
-    }
+    #seat-top { top: 4px; left: 50%; transform: translateX(-50%); }
+    #seat-top.active-turn { transform: translateX(-50%) scale(1.04); }
+    #seat-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    #seat-bottom.active-turn { transform: translateX(-50%) scale(1.04); }
+    #seat-left { left: 2px; top: 50%; transform: translateY(-50%); max-width: 86px; white-space: normal; word-break: break-word; padding: 4px 5px; }
+    #seat-left.active-turn { transform: translateY(-50%) scale(1.04); }
+    #seat-right { right: 2px; top: 50%; transform: translateY(-50%); max-width: 86px; white-space: normal; word-break: break-word; padding: 4px 5px; }
+    #seat-right.active-turn { transform: translateY(-50%) scale(1.04); }
 
-    #seat-bottom {
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    #seat-bottom.active-turn {
-      transform: translateX(-50%) scale(1.04);
-    }
-
-    #seat-left {
-      left: 2px;
-      top: 50%;
-      transform: translateY(-50%);
-      max-width: 82px;
-      white-space: normal;
-      word-break: break-word;
-      padding: 4px 5px;
-    }
-    #seat-left.active-turn {
-      transform: translateY(-50%) scale(1.04);
-    }
-
-    #seat-right {
-      right: 2px;
-      top: 50%;
-      transform: translateY(-50%);
-      max-width: 82px;
-      white-space: normal;
-      word-break: break-word;
-      padding: 4px 5px;
-    }
-    #seat-right.active-turn {
-      transform: translateY(-50%) scale(1.04);
-    }
-
-    /* Dealer chip */
     .dealer-chip {
       display: inline-flex;
       align-items: center;
@@ -217,14 +182,7 @@
       vertical-align: middle;
     }
 
-    /* Uncaptured trick pile stacked neatly inside top-center of oval */
-    #pile-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-
+    #pile-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
     #pile-badge {
       position: absolute;
       top: 6px;
@@ -241,16 +199,8 @@
       white-space: nowrap;
       pointer-events: none;
     }
+    #trick-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
 
-    /* Active trick layer */
-    #trick-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    /* Authentic Playing Card */
     .playing-card {
       position: relative;
       background: linear-gradient(155deg, #ffffff 0%, #f8fafc 70%, #e2e8f0 100%);
@@ -280,293 +230,106 @@
       font-weight: 800;
       font-size: clamp(12px, 3.6vw, 15px);
     }
+    .playing-card .card-corner-tl .mini-suit { font-size: clamp(10px, 2.8vw, 12px); margin-top: 1px; }
+    .playing-card .card-corner-br { position: absolute; bottom: 2px; right: 3px; font-weight: 800; font-size: clamp(10px, 2.7vw, 12px); line-height: 0.95; transform: rotate(180deg); opacity: 0.85; }
+    .playing-card .card-center-suit { font-size: clamp(22px, 6.8vw, 30px); line-height: 1; transform: translateY(3px); }
 
-    .playing-card .card-corner-tl .mini-suit {
-      font-size: clamp(10px, 2.8vw, 12px);
-      margin-top: 1px;
-    }
+    .hand-card { flex: 1 1 0; min-width: 0; max-width: 66px; height: clamp(68px, 11.2dvh, 84px); }
+    #hand-layout.compact-hand .hand-card { max-width: 56px; height: clamp(64px, 10.4dvh, 78px); }
+    #hand-layout.compact-hand .card-corner-tl { font-size: clamp(11px, 3.2vw, 13px); top: 2px; left: 2.5px; }
+    #hand-layout.compact-hand .card-corner-tl .mini-suit { font-size: clamp(9px, 2.4vw, 11px); }
+    #hand-layout.compact-hand .card-center-suit { font-size: clamp(18px, 5.5vw, 24px); transform: translateY(4px); }
+    #hand-layout.compact-hand .card-corner-br { display: none; }
 
-    .playing-card .card-corner-br {
-      position: absolute;
-      bottom: 2px;
-      right: 3px;
-      font-weight: 800;
-      font-size: clamp(10px, 2.7vw, 12px);
-      line-height: 0.95;
-      transform: rotate(180deg);
-      opacity: 0.85;
-    }
-
-    .playing-card .card-center-suit {
-      font-size: clamp(22px, 6.8vw, 30px);
-      line-height: 1;
-      transform: translateY(3px);
-    }
-
-    /* Hand cards: bigger & crystal clear inside 2 rows with zero scrolling */
-    .hand-card {
-      flex: 1 1 0;
-      min-width: 0;
-      max-width: 66px;
-      height: clamp(68px, 11.2dvh, 84px);
-    }
-
-    #hand-layout.compact-hand .hand-card {
-      max-width: 56px;
-      height: clamp(64px, 10.4dvh, 78px);
-    }
-
-    #hand-layout.compact-hand .card-corner-tl {
-      font-size: clamp(11px, 3.2vw, 13px);
-      top: 2px;
-      left: 2.5px;
-    }
-
-    #hand-layout.compact-hand .card-corner-tl .mini-suit {
-      font-size: clamp(9px, 2.4vw, 11px);
-    }
-
-    #hand-layout.compact-hand .card-center-suit {
-      font-size: clamp(18px, 5.5vw, 24px);
-      transform: translateY(4px);
-    }
-
-    #hand-layout.compact-hand .card-corner-br {
-      display: none;
-    }
-
-    /* Selection keeps exact red/black suit color while adding a vivid blue ring */
     .playing-card.selected {
       border: 2.5px solid #2563eb;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.55), 0 8px 16px rgba(0, 0, 0, 0.48);
       transform: translateY(-9px) scale(1.04);
       z-index: 30;
     }
+    .playing-card.valid-hint { border: 2.5px solid #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.58), 0 4px 10px rgba(0, 0, 0, 0.4); }
+    .playing-card.dimmed { opacity: 0.4; filter: grayscale(0.65); }
 
-    /* Valid-card green glow during cheating alert */
-    .playing-card.valid-hint {
-      border: 2.5px solid #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.58), 0 4px 10px rgba(0, 0, 0, 0.4);
-    }
+    #hand-layout { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 6px 2px 2px 2px; transition: opacity 0.25s ease, filter 0.25s ease; }
+    #hand-layout.not-my-turn { opacity: 0.48; filter: saturate(0.7); }
+    #hand-layout:not(.not-my-turn) { opacity: 1; filter: none; }
+    .hand-row { display: flex; justify-content: center; align-items: flex-end; gap: 5px; width: 100%; }
+    #hand-layout.compact-hand .hand-row { gap: 3px; }
 
-    .playing-card.dimmed {
-      opacity: 0.4;
-      filter: grayscale(0.65);
-    }
+    .table-card { position: absolute; width: 60px; height: 84px; pointer-events: none; cursor: default; transform: translate(-50%, -50%); }
+    .table-card .card-corner-tl { font-size: 13px; top: 3px; left: 3.5px; }
+    .table-card .card-corner-tl .mini-suit { font-size: 10px; }
+    .table-card .card-center-suit { font-size: 26px; }
+    .table-card .card-corner-br { font-size: 11px; }
 
-    /* Fade the player's hand slightly when it is NOT their turn */
-    #hand-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-      padding: 6px 2px 2px 2px;
-      transition: opacity 0.25s ease, filter 0.25s ease;
-    }
+    .pile-card { position: absolute; width: 40px; height: 56px; pointer-events: none; cursor: default; opacity: 0.9; border-width: 1px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); }
+    .pile-card .card-corner-tl { font-size: 9px; top: 1.5px; left: 2px; }
+    .pile-card .card-corner-tl .mini-suit { font-size: 8px; margin-top: 0; }
+    .pile-card .card-center-suit { font-size: 15px; transform: translateY(3px); }
+    .pile-card .card-corner-br { display: none; }
 
-    #hand-layout.not-my-turn {
-      opacity: 0.48;
-      filter: saturate(0.7);
-    }
+    .slot-0 { left: 50%; top: 71%; }
+    .slot-1 { left: 26%; top: 50%; }
+    .slot-2 { left: 50%; top: 30%; }
+    .slot-3 { left: 74%; top: 50%; }
 
-    #hand-layout:not(.not-my-turn) {
-      opacity: 1;
-      filter: none;
-    }
-
-    .hand-row {
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      gap: 5px;
-      width: 100%;
-    }
-
-    #hand-layout.compact-hand .hand-row {
-      gap: 3px;
-    }
-
-    /* Table cards (bigger for clear visibility) */
-    .table-card {
-      position: absolute;
-      width: 60px;
-      height: 84px;
-      pointer-events: none;
-      cursor: default;
-      transform: translate(-50%, -50%);
-    }
-
-    .table-card .card-corner-tl {
-      font-size: 13px;
-      top: 3px;
-      left: 3.5px;
-    }
-    .table-card .card-corner-tl .mini-suit {
-      font-size: 10px;
-    }
-    .table-card .card-center-suit {
-      font-size: 26px;
-    }
-    .table-card .card-corner-br {
-      font-size: 11px;
-    }
-
-    /* Miniature stacked uncaptured pile cards (remain visible until capture!) */
-    .pile-card {
-      position: absolute;
-      width: 40px;
-      height: 56px;
-      pointer-events: none;
-      cursor: default;
-      opacity: 0.9;
-      border-width: 1px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-    }
-    .pile-card .card-corner-tl {
-      font-size: 9px;
-      top: 1.5px;
-      left: 2px;
-    }
-    .pile-card .card-corner-tl .mini-suit {
-      font-size: 8px;
-      margin-top: 0;
-    }
-    .pile-card .card-center-suit {
-      font-size: 15px;
-      transform: translateY(3px);
-    }
-    .pile-card .card-corner-br {
-      display: none;
-    }
-
-    /* Compass placement inside the oval table */
-    .slot-0 { left: 50%; top: 71%; } /* Bottom (You) */
-    .slot-1 { left: 26%; top: 50%; } /* Left */
-    .slot-2 { left: 50%; top: 30%; } /* Top (Partner) */
-    .slot-3 { left: 74%; top: 50%; } /* Right */
-
-    /* ONLY the newly thrown card flashes/animates — never the whole table */
-    @keyframes throwFrom0 {
-      0% { transform: translate(-50%, 60%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
-      60% { transform: translate(-50%, -56%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
-    @keyframes throwFrom1 {
-      0% { transform: translate(-165%, -50%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
-      60% { transform: translate(-44%, -50%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
-    @keyframes throwFrom2 {
-      0% { transform: translate(-50%, -160%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
-      60% { transform: translate(-50%, -44%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
-    @keyframes throwFrom3 {
-      0% { transform: translate(65%, -50%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
-      60% { transform: translate(-56%, -50%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
+    @keyframes throwFrom0 { 0% { transform: translate(-50%, 60%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); } 60% { transform: translate(-50%, -56%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    @keyframes throwFrom1 { 0% { transform: translate(-165%, -50%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); } 60% { transform: translate(-44%, -50%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    @keyframes throwFrom2 { 0% { transform: translate(-50%, -160%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); } 60% { transform: translate(-50%, -44%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    @keyframes throwFrom3 { 0% { transform: translate(65%, -50%) scale(0.75); opacity: 0.25; box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); } 60% { transform: translate(-56%, -50%) scale(1.08); opacity: 1; box-shadow: 0 0 18px rgba(250, 204, 21, 0.9); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 
     .anim-throw-0 { animation: throwFrom0 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-throw-1 { animation: throwFrom1 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-throw-2 { animation: throwFrom2 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-throw-3 { animation: throwFrom3 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Deal animation for staggered card distribution */
     @keyframes dealPop {
       0% { transform: translateY(-28px) scale(0.55) rotate(-8deg); opacity: 0; }
       70% { transform: translateY(2px) scale(1.04) rotate(1deg); opacity: 1; }
       100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
     }
-    .deal-anim {
-      animation: dealPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+    .deal-anim { animation: dealPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .collect-anim { transition: left 0.55s cubic-bezier(0.4, 0, 0.2, 1), top 0.55s cubic-bezier(0.4, 0, 0.2, 1), transform 0.55s ease, opacity 0.55s ease !important; }
 
-    /* Collection fly animation toward winning seat */
-    .collect-anim {
-      transition: left 0.55s cubic-bezier(0.4, 0, 0.2, 1), top 0.55s cubic-bezier(0.4, 0, 0.2, 1), transform 0.55s ease, opacity 0.55s ease !important;
-    }
-
-    /* Throw button styling */
     #btn-play {
       background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       border: 1.5px solid #86efac;
       box-shadow: 0 4px 12px rgba(21, 128, 61, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: transform 0.12s ease, opacity 0.18s ease, filter 0.18s ease;
     }
-    #btn-play:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-    #btn-play:disabled {
-      opacity: 0.42;
-      filter: grayscale(0.55);
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    #btn-play:active:not(:disabled) { transform: scale(0.95); }
+    #btn-play:disabled { opacity: 0.42; filter: grayscale(0.55); cursor: not-allowed; box-shadow: none; }
 
-    /* Toast notifications */
     #toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      color: #fefce8;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 9999;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      max-width: 90vw;
-      text-align: center;
-      pointer-events: none;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fefce8; padding: 8px 16px; border-radius: 9999px; font-size: 12px; font-weight: 700;
+      z-index: 9999; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); max-width: 90vw; text-align: center; pointer-events: none;
     }
 
-    /* Modal backdrops */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.74);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-card {
-      width: 100%;
-      max-width: 395px;
-      background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
-      border: 1.5px solid rgba(250, 204, 21, 0.35);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      max-height: 90dvh;
-      overflow-y: auto;
+      width: 100%; max-width: 395px; background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); max-height: 90dvh; overflow-y: auto;
     }
-
-    .modal-card::-webkit-scrollbar { width: 5px; }
-    .modal-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
-
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div id="app-shell">
-    <!-- Top Header: Trump Indicator + Controls -->
-    <header class="flex-none flex items-center justify-between gap-1.5">
-      <div id="trump-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/25 font-extrabold text-sm tracking-tight shadow">
+    <header class="flex-none flex items-center justify-between gap-1">
+      <div id="trump-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-white/25 font-extrabold text-xs tracking-tight shadow">
         <span>Trump:</span>
         <span id="lbl-trump" class="text-white">Hidden</span>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <span id="mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-sky-500/25 text-sky-200 border border-sky-400/40">
-          GAME
-        </span>
+      <div class="flex items-center gap-1">
+        <span id="mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-sky-500/25 text-sky-200 border border-sky-400/40">GAME</span>
+        <button id="btn-voice" class="icon-btn" title="In-Game Voice Chat (WebRTC)" aria-label="Voice Chat">🎙️</button>
         <button id="btn-sound" class="icon-btn" title="Toggle Hindi Voice & Sounds" aria-label="Toggle Sound">🔊</button>
         <button id="btn-seats" class="icon-btn" title="Seats, Admission & Join Requests" aria-label="Seats and Requests">
           👥
@@ -577,7 +340,6 @@
       </div>
     </header>
 
-    <!-- Upper Score Panel -->
     <section id="score-panel" class="flex-none">
       <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-amber-100 mb-1">
         <span id="lbl-total">Total game: 0/10 &nbsp;-&nbsp; Draw game: 0</span>
@@ -598,7 +360,6 @@
       </div>
     </section>
 
-    <!-- Live Host Admission Banner (appears automatically when a friend requests to enter) -->
     <div id="host-admit-banner" class="hidden flex-none flex items-center justify-between gap-2">
       <div id="host-admit-text" class="text-[11px] font-extrabold text-amber-100 truncate">Friend wants to join!</div>
       <div class="flex items-center gap-1.5 flex-none">
@@ -607,10 +368,8 @@
       </div>
     </div>
 
-    <!-- Alert / Announcement Strip -->
     <div id="lbl-info" class="flex-none text-center text-xs font-extrabold text-amber-200 min-h-[20px] leading-5 px-2 truncate drop-shadow"></div>
 
-    <!-- Card Table Stage -->
     <main id="table-stage">
       <div id="seat-top" class="seat-badge">Waiting...</div>
       <div id="seat-left" class="seat-badge">Waiting...</div>
@@ -624,7 +383,6 @@
       </div>
     </main>
 
-    <!-- Action Bar (Turn hint + Throw Card button) -->
     <div class="flex-none flex items-center justify-between gap-2 px-1 mb-0.5">
       <span id="lbl-turn-hint" class="text-[11px] font-bold text-emerald-100/90 truncate">Waiting to start...</span>
       <button id="btn-play" class="px-5 py-2 rounded-full text-white text-sm font-extrabold tracking-wide" disabled>
@@ -632,12 +390,11 @@
       </button>
     </div>
 
-    <!-- Bottom Two-Row Mobile Hand Area -->
     <section id="hand-layout" class="flex-none not-my-turn" aria-label="Your cards"></section>
   </div>
 
-  <!-- Toast Banner -->
   <div id="toast" class="hidden"></div>
+  <div id="voice-audio-sink" class="hidden"></div>
 
   <!-- LOGIN MODAL -->
   <div id="modal-login" class="modal-overlay">
@@ -646,58 +403,52 @@
         <span class="text-2xl">🃏</span>
         <h1 class="text-xl font-extrabold text-amber-300 tracking-tight">Dehla Pakad (Mindi)</h1>
       </div>
-      <p class="text-center text-xs text-slate-300 mb-3">Same Room Code joins active game • Change code for new game</p>
+      <p class="text-center text-xs text-slate-300 mb-3">Same Room Code joins active game • Minimal data, no phone number needed</p>
 
-      <!-- Mode selector: Default = Online Friends so shared links always connect together -->
       <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40 border border-white/10 mb-3">
-        <button id="mode-online" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow">
-          🌐 Online Friends
-        </button>
-        <button id="mode-bots" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white">
-          🤖 Offline Solo
-        </button>
+        <button id="mode-online" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow">🌐 Online Friends</button>
+        <button id="mode-bots" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white">🤖 Offline Solo</button>
       </div>
 
-      <!-- Live Active-Game Sensor Box -->
       <div id="room-sense-box" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/90 border border-sky-400/35 text-xs">
         <div id="room-sense-title" class="font-extrabold text-sky-300">🔍 Sensing room "GAME"...</div>
         <div id="room-sense-sub" class="text-[11px] text-slate-300 mt-0.5">Checking if an active game is already running.</div>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <label for="inp-name" class="block text-xs font-bold text-slate-300 mb-1">Your Name</label>
-          <input id="inp-name" type="text" maxlength="20" placeholder="Enter your name to play"
-            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="inp-name" class="block text-xs font-bold text-slate-300 mb-1">Your Name</label>
+            <input id="inp-name" type="text" maxlength="20" placeholder="Enter name"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="inp-city" class="block text-xs font-bold text-slate-300 mb-1">City (Optional)</label>
+            <input id="inp-city" type="text" maxlength="20" placeholder="e.g. Pune"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="inp-room" class="block text-xs font-bold text-slate-300 mb-1">Room Code</label>
             <input id="inp-room" type="text" maxlength="16" value="GAME"
-              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 text-amber-300 text-sm font-extrabold uppercase focus:outline-none focus:border-amber-400" />
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-amber-300 text-sm font-extrabold uppercase focus:outline-none focus:border-amber-400" />
           </div>
           <div>
-            <label for="inp-pass" class="block text-xs font-bold text-slate-300 mb-1">Password (Autofilled)</label>
+            <label for="inp-pass" class="block text-xs font-bold text-slate-300 mb-1">Password</label>
             <input id="inp-pass" type="password" value="1234" placeholder="1234"
-              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm font-semibold focus:outline-none focus:border-amber-400" />
           </div>
         </div>
 
-        <!-- Admission Option (shown when creating a new room as Host) -->
         <div id="login-admit-wrap" class="p-2.5 rounded-xl bg-black/35 border border-white/10">
           <div class="text-[11px] font-extrabold text-amber-300 mb-1.5">Friend Entry Setting (Host Control):</div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button id="opt-admit-auto" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-300/40">
-              ⚡ Auto-Admit
-            </button>
-            <button id="opt-admit-ask" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-white/10">
-              🛡️ Ask Host First
-            </button>
+            <button id="opt-admit-auto" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-300/40">⚡ Auto-Admit</button>
+            <button id="opt-admit-ask" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-white/10">🛡️ Ask Host First</button>
           </div>
-          <p id="opt-admit-desc" class="text-[10px] text-slate-400 mt-1">
-            Invited friends enter automatically and replace a bot immediately.
-          </p>
+          <p id="opt-admit-desc" class="text-[10px] text-slate-400 mt-1">Invited friends enter automatically and replace a bot immediately.</p>
         </div>
 
         <p id="login-err" class="text-center text-xs font-bold text-rose-400 min-h-[16px]"></p>
@@ -711,25 +462,53 @@
           class="hidden w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs border border-amber-300/40">
           Play Offline Solo vs Bots Instead
         </button>
-
-        <p class="text-[10px] text-center text-slate-400 leading-relaxed">
-          Default Room: <b class="text-amber-300">GAME</b> (case-insensitive) • Password: <b class="text-slate-200">1234</b> (autofilled)
-        </p>
       </div>
     </div>
   </div>
 
-  <!-- WAITING FOR HOST APPROVAL MODAL (for friends when Host selects Ask Host First) -->
+  <!-- VOICE CHAT MODAL (WebRTC + Optional WhatsApp Call Link) -->
+  <div id="modal-voice" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-lg font-extrabold text-amber-300">🎙️ Table Voice Chat</h2>
+        <button id="btn-close-voice" type="button" class="text-slate-300 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+        Talk live with friends at your table using <b>WebRTC audio</b> (no phone numbers collected).
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="btn-voice-toggle" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+          Join Voice
+        </button>
+        <button id="btn-voice-mute" type="button" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-xs" disabled>
+          Mute Mic
+        </button>
+      </div>
+
+      <div id="voice-status" class="text-xs font-semibold text-emerald-200 bg-black/35 border border-white/10 rounded-xl px-3 py-2 mb-3">
+        Status: Off (Mic not active)
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-black/30 border border-white/10">
+        <div class="text-[11px] font-extrabold text-amber-300 mb-1">Optional WhatsApp Call Link (No Phone Numbers)</div>
+        <div class="flex gap-1.5">
+          <input id="inp-wa-call" type="url" placeholder="Paste WhatsApp Call Link..."
+            class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs" />
+          <a id="link-wa-call" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-lg bg-green-700 hover:bg-green-600 text-white text-xs font-extrabold flex items-center">Open</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAITING FOR HOST APPROVAL MODAL -->
   <div id="modal-approval" class="modal-overlay hidden">
     <div class="modal-card text-center">
       <div class="text-3xl mb-2">🛡️</div>
       <h2 class="text-lg font-extrabold text-amber-300 mb-1">Waiting for Host Approval</h2>
-      <p id="approval-msg" class="text-xs text-slate-300 mb-4 leading-relaxed">
-        Your request to enter room <b>GAME</b> has been sent to the Host. As soon as they tap Admit, you will replace a bot automatically.
-      </p>
-      <button id="btn-cancel-approval" type="button" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">
-        Cancel &amp; Go Back
-      </button>
+      <p id="approval-msg" class="text-xs text-slate-300 mb-4 leading-relaxed"></p>
+      <button id="btn-cancel-approval" type="button" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">Cancel &amp; Go Back</button>
     </div>
   </div>
 
@@ -737,13 +516,8 @@
   <div id="modal-waiting" class="modal-overlay hidden">
     <div class="modal-card">
       <h2 class="text-lg font-extrabold text-amber-300 text-center mb-1">Waiting Room (<span id="waiting-room-code">GAME</span>)</h2>
-      <p class="text-xs text-slate-300 text-center mb-3">
-        Share the link now so friends join as humans, or click <b>Start Game</b> to fill remaining seats with bots (friends can still join mid-game!).
-      </p>
-
+      <p class="text-xs text-slate-300 text-center mb-3">Share the link so friends join as humans, or start now to fill empty seats with bots.</p>
       <div id="waiting-list" class="space-y-1.5 mb-3"></div>
-
-      <!-- Host admission switch inside waiting room -->
       <div id="waiting-admit-box" class="p-2.5 rounded-xl bg-black/35 border border-white/10 mb-3">
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="font-bold text-amber-200">Friend Entry:</span>
@@ -753,16 +527,9 @@
           </div>
         </div>
       </div>
-
       <div class="flex flex-col gap-2">
-        <button id="btn-start-game" type="button"
-          class="w-full py-3 rounded-xl bg-gradient-to-b from-sky-500 to-sky-700 text-white font-extrabold text-sm border border-sky-300/40 shadow-lg active:scale-[0.98]">
-          Start Game
-        </button>
-        <button id="btn-waiting-share" type="button"
-          class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-bold text-xs border border-white/20">
-          🔗 Share Room Invite Link
-        </button>
+        <button id="btn-start-game" type="button" class="w-full py-3 rounded-xl bg-gradient-to-b from-sky-500 to-sky-700 text-white font-extrabold text-sm border border-sky-300/40 shadow-lg">Start Game</button>
+        <button id="btn-waiting-share" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-bold text-xs border border-white/20">🔗 Share Room Invite Link</button>
       </div>
     </div>
   </div>
@@ -774,54 +541,31 @@
         <h2 class="text-lg font-extrabold text-amber-300">Share Game Link</h2>
         <button id="btn-close-share" type="button" class="text-slate-300 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-
       <p id="share-note" class="text-xs text-slate-300 mb-3 leading-relaxed"></p>
-
       <div class="mb-3">
         <label class="block text-[11px] font-bold text-slate-400 mb-1">Clickable Room Link</label>
-        <input id="share-url-input" type="text" readonly
-          class="w-full px-3 py-2 rounded-xl bg-black/45 border border-slate-600 text-emerald-300 text-xs font-mono focus:outline-none select-all" />
+        <input id="share-url-input" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-black/45 border border-slate-600 text-emerald-300 text-xs font-mono focus:outline-none select-all" />
       </div>
-
       <div class="grid grid-cols-2 gap-2 mb-3 text-center text-[11px]">
-        <div class="p-2 rounded-xl bg-black/35 border border-white/10">
-          <div class="text-slate-400 font-semibold">Room Code</div>
-          <div id="share-room-lbl" class="text-amber-300 font-extrabold text-sm">GAME</div>
-        </div>
-        <div class="p-2 rounded-xl bg-black/35 border border-white/10">
-          <div class="text-slate-400 font-semibold">Password</div>
-          <div class="text-white font-extrabold text-sm">1234</div>
-        </div>
+        <div class="p-2 rounded-xl bg-black/35 border border-white/10"><div class="text-slate-400 font-semibold">Room Code</div><div id="share-room-lbl" class="text-amber-300 font-extrabold text-sm">GAME</div></div>
+        <div class="p-2 rounded-xl bg-black/35 border border-white/10"><div class="text-slate-400 font-semibold">Password</div><div class="text-white font-extrabold text-sm">1234</div></div>
       </div>
-
       <div class="space-y-2">
-        <button id="btn-copy-link" type="button"
-          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs border border-emerald-300/30">
-          📋 Copy Invite Message &amp; Link
-        </button>
-        <button id="btn-whatsapp-share" type="button"
-          class="w-full py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-extrabold text-xs border border-green-400/30">
-          💬 Share on WhatsApp
-        </button>
-        <button id="btn-download-html" type="button"
-          class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-200 font-bold text-xs border border-white/15">
-          ⬇️ Download index.html (for GitHub Pages)
-        </button>
+        <button id="btn-copy-link" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs border border-emerald-300/30">📋 Copy Invite Message &amp; Link</button>
+        <button id="btn-whatsapp-share" type="button" class="w-full py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-extrabold text-xs border border-green-400/30">💬 Share on WhatsApp</button>
+        <button id="btn-download-html" type="button" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-200 font-bold text-xs border border-white/15">⬇️ Download index.html</button>
       </div>
     </div>
   </div>
 
-  <!-- SEATS, ADMISSION CONTROL, BOT TAKEOVER & WAITLIST MODAL -->
+  <!-- SEATS MODAL -->
   <div id="modal-seats" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="flex items-center justify-between mb-2">
         <h2 class="text-lg font-extrabold text-amber-300">Seats &amp; Admission</h2>
         <button id="btn-close-seats" type="button" class="text-slate-300 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-
       <div id="seats-status-banner" class="text-xs font-semibold text-emerald-200 bg-emerald-950/60 border border-emerald-400/30 rounded-xl px-3 py-2 mb-3"></div>
-
-      <!-- Host admission control inside active game -->
       <div id="seats-admit-control" class="p-2.5 rounded-xl bg-black/35 border border-white/10 mb-3">
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="font-bold text-amber-200">New Friends Entry:</span>
@@ -831,55 +575,29 @@
           </div>
         </div>
       </div>
-
       <div id="seats-modal-list" class="space-y-2 mb-3"></div>
-
-      <!-- Full room actions -->
       <div id="full-room-box" class="hidden p-3 rounded-xl bg-amber-950/40 border border-amber-400/35 mb-3">
         <div class="text-xs font-extrabold text-amber-300 mb-1">Room is Full (4/4 Human Players)</div>
-        <p class="text-[11px] text-slate-300 mb-2">Join the waitlist queue so you automatically take the first seat that opens, or retry joining now.</p>
-        <input id="inp-guest-name" type="text" maxlength="18" placeholder="Your name"
-          class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs mb-2" />
+        <input id="inp-guest-name" type="text" maxlength="18" placeholder="Your name" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs mb-2" />
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-request-join" type="button" class="py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">
-            Request Join
-          </button>
-          <button id="btn-join-waitlist" type="button" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
-            Wait in Queue
-          </button>
+          <button id="btn-request-join" type="button" class="py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">Request Join</button>
+          <button id="btn-join-waitlist" type="button" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">Wait in Queue</button>
         </div>
-        <button id="btn-retry-online-join" type="button" class="hidden w-full mt-2 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
-          🔄 Retry Joining Open Seat
-        </button>
+        <button id="btn-retry-online-join" type="button" class="hidden w-full mt-2 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">🔄 Retry Joining Open Seat</button>
       </div>
-
-      <!-- Pending join requests (for Host to Admit/Deny) -->
-      <div id="pending-requests-wrap" class="hidden mb-3">
-        <div class="text-xs font-extrabold text-amber-300 mb-1.5">Pending Admission Requests</div>
-        <div id="pending-requests-list" class="space-y-1.5"></div>
-      </div>
-
-      <!-- Waitlist queue -->
-      <div id="waitlist-wrap" class="hidden mb-3">
-        <div class="text-xs font-extrabold text-sky-300 mb-1">Waitlist Queue</div>
-        <div id="waitlist-list" class="space-y-1 text-xs text-slate-200"></div>
-      </div>
-
-      <button id="btn-modal-leave" type="button" class="w-full py-2.5 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white font-extrabold text-xs border border-rose-400/30">
-        🚪 Leave Seat (Bot Takes Over)
-      </button>
+      <div id="pending-requests-wrap" class="hidden mb-3"><div class="text-xs font-extrabold text-amber-300 mb-1.5">Pending Admission Requests</div><div id="pending-requests-list" class="space-y-1.5"></div></div>
+      <div id="waitlist-wrap" class="hidden mb-3"><div class="text-xs font-extrabold text-sky-300 mb-1">Waitlist Queue</div><div id="waitlist-list" class="space-y-1 text-xs text-slate-200"></div></div>
+      <button id="btn-modal-leave" type="button" class="w-full py-2.5 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white font-extrabold text-xs border border-rose-400/30">🚪 Leave Seat (Bot Takes Over)</button>
     </div>
   </div>
 
-  <!-- ROUND RESULT / MATCH OVER OVERLAY -->
+  <!-- ROUND RESULT MODAL -->
   <div id="modal-round" class="modal-overlay hidden">
     <div class="modal-card text-center">
       <div id="round-modal-emoji" class="text-3xl mb-1">🏆</div>
       <h2 id="round-modal-title" class="text-xl font-extrabold text-amber-300 mb-2">Round Over</h2>
       <div id="round-modal-body" class="text-sm text-slate-200 space-y-1.5 mb-4"></div>
-      <button id="btn-round-action" type="button" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm">
-        Start New Match
-      </button>
+      <button id="btn-round-action" type="button" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm">Start New Match</button>
       <p id="round-modal-auto" class="text-[11px] text-emerald-300 font-semibold">Next round starting automatically...</p>
     </div>
   </div>
@@ -887,9 +605,6 @@
   <script>
     'use strict';
 
-    /* =====================================================================
-       EXACT CONSTANTS & DEFAULTS
-       ===================================================================== */
     const SERVER_URL = 'https://dahla-pakkad.onrender.com';
     const DEFAULT_ROOM_CODE = 'GAME';
     const REQUIRED_PASSWORD = '1234';
@@ -897,20 +612,11 @@
     const SUITS = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
     const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
     const RANK_VALUES = RANKS.reduce((acc, r, i) => { acc[r] = i; return acc; }, {});
-
     const SUIT_SYMBOLS = { Spades: '♠', Hearts: '♥', Clubs: '♣', Diamonds: '♦' };
     const SUIT_SORT_ORDER = { Spades: 0, Hearts: 1, Clubs: 2, Diamonds: 3 };
     const RANK_ORDER = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
+    const FUN_INDIAN_NAMES = ['Babu Bhaiya', 'Circuit', 'Kachra Seth', 'Crime Master Gogo', 'Majnu Bhai', 'Vasool Bhai', 'Raju Rastogi', 'Chatur', 'Bulla', 'Suresh'];
 
-    const FUN_INDIAN_NAMES = [
-      'Babu Bhaiya', 'Circuit', 'Kachra Seth', 'Crime Master Gogo',
-      'Majnu Bhai', 'Vasool Bhai', 'Raju Rastogi', 'Chatur',
-      'Bulla', 'Suresh'
-    ];
-
-    /* =====================================================================
-       DOM REFERENCES
-       ===================================================================== */
     const elTrump = document.getElementById('lbl-trump');
     const elModePill = document.getElementById('mode-pill');
     const elTotal = document.getElementById('lbl-total');
@@ -943,11 +649,21 @@
     const elBtnPlay = document.getElementById('btn-play');
     const elToast = document.getElementById('toast');
 
+    const elBtnVoice = document.getElementById('btn-voice');
     const elBtnSound = document.getElementById('btn-sound');
     const elBtnSeats = document.getElementById('btn-seats');
     const elReqBadge = document.getElementById('req-badge');
     const elBtnShare = document.getElementById('btn-share');
     const elBtnLeave = document.getElementById('btn-leave');
+
+    const elModalVoice = document.getElementById('modal-voice');
+    const elBtnCloseVoice = document.getElementById('btn-close-voice');
+    const elBtnVoiceToggle = document.getElementById('btn-voice-toggle');
+    const elBtnVoiceMute = document.getElementById('btn-voice-mute');
+    const elVoiceStatus = document.getElementById('voice-status');
+    const elInpWaCall = document.getElementById('inp-wa-call');
+    const elLinkWaCall = document.getElementById('link-wa-call');
+    const elVoiceAudioSink = document.getElementById('voice-audio-sink');
 
     const elModalLogin = document.getElementById('modal-login');
     const elModeOnline = document.getElementById('mode-online');
@@ -956,6 +672,7 @@
     const elRoomSenseTitle = document.getElementById('room-sense-title');
     const elRoomSenseSub = document.getElementById('room-sense-sub');
     const elInpName = document.getElementById('inp-name');
+    const elInpCity = document.getElementById('inp-city');
     const elInpRoom = document.getElementById('inp-room');
     const elInpPass = document.getElementById('inp-pass');
     const elLoginAdmitWrap = document.getElementById('login-admit-wrap');
@@ -1013,12 +730,10 @@
     const elBtnRoundAction = document.getElementById('btn-round-action');
     const elRoundAuto = document.getElementById('round-modal-auto');
 
-    /* =====================================================================
-       GLOBAL GAME STATE
-       ===================================================================== */
-    let gameMode = 'online'; // Default to ONLINE so shareable links always share the same live room!
+    let gameMode = 'online';
     let roomCode = DEFAULT_ROOM_CODE;
     let playerName = 'Desi Hero';
+    let playerCity = '';
     let mySeat = 0;
     let selectedCard = null;
     let cheatHintValidCards = null;
@@ -1028,20 +743,25 @@
     let lastRenderedTrickFirstKey = '';
     let lastAnnouncedRoundKey = '';
     let audioCtx = null;
-
-    // Admission setting: 'auto' (automatic bot takeover) or 'ask_host' (ask first person to admit)
     let preferredAdmitMode = 'auto';
 
-    // Socket.IO Online State
+    // WebRTC Voice Chat State (peer-to-peer, no phone numbers)
+    let voiceJoined = false;
+    let voiceMuted = false;
+    let localStream = null;
+    const peerConnections = {}; // remoteSid -> RTCPeerConnection
+    const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
     let socket = null;
     let onlineJoined = false;
     let senseDebounceTimer = null;
     let senseFallbackTimer = null;
-    let sensedRoomInfo = null; // latest room_status response from server
+    let sensedRoomInfo = null;
     let onlineState = {
       isHost: false,
       admitMode: 'auto',
       playersMap: { 0: 'Waiting...', 1: 'Waiting...', 2: 'Waiting...', 3: 'Waiting...' },
+      citiesMap: {},
       botsMap: { 0: false, 1: true, 2: true, 3: true },
       dealerSeat: 0,
       turnSeat: -1,
@@ -1051,36 +771,21 @@
       trickCards: [],
       lastTrickWinnerSeat: null,
       trickNumber: 1,
-      scores: {
-        games_played: 0, draws: 0,
-        t0_name: 'Team 1', t1_name: 'Team 2',
-        t0_coats: 0, t1_coats: 0,
-        t0_tricks: 0, t1_tricks: 0
-      }
+      scores: { games_played: 0, draws: 0, t0_name: 'Team 1', t1_name: 'Team 2', t0_coats: 0, t1_coats: 0, t0_tricks: 0, t1_tricks: 0 }
     };
 
-    // Shared Pending Requests & Waitlist (used in both Online & Offline modes)
-    let pendingRequests = []; // [{ id/sid, name }]
-    let waitlistQueue = [];   // [{ id/sid, name }]
-
-    // Local Offline Solo State (exact server.py mirror)
+    let pendingRequests = [];
+    let waitlistQueue = [];
     let localRoom = null;
-    let botTimer = null;
-    let trickEvalTimer = null;
-    let roundEndTimer = null;
-    let nextRoundTimer = null;
+    let botTimer = null, trickEvalTimer = null, roundEndTimer = null, nextRoundTimer = null;
 
-    /* =====================================================================
-       STORAGE & UTILITY HELPERS
-       ===================================================================== */
     try {
       const savedName = localStorage.getItem('dp_player_name');
       if (savedName) elInpName.value = savedName;
+      const savedCity = localStorage.getItem('dp_player_city');
+      if (savedCity) elInpCity.value = savedCity;
       const savedSound = localStorage.getItem('dp_sound_enabled');
-      if (savedSound === 'false') {
-        soundEnabled = false;
-        elBtnSound.textContent = '🔇';
-      }
+      if (savedSound === 'false') { soundEnabled = false; elBtnSound.textContent = '🔇'; }
     } catch (e) {}
 
     function normalizeRoomCode(raw) {
@@ -1088,60 +793,42 @@
       return cleaned || DEFAULT_ROOM_CODE;
     }
 
+    function sanitizeCity(raw) {
+      return String(raw || '').trim().replace(/[^A-Za-z0-9\s-]/g, '').slice(0, 20);
+    }
+
     function showToast(msg, duration = 2800) {
       elToast.textContent = msg;
       elToast.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        elToast.classList.add('hidden');
-      }, duration);
+      toastTimer = setTimeout(() => elToast.classList.add('hidden'), duration);
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function cardEquals(a, b) {
-      return Boolean(a && b && a.rank === b.rank && a.suit === b.suit);
-    }
+    function cardEquals(a, b) { return Boolean(a && b && a.rank === b.rank && a.suit === b.suit); }
+    function isSuitRed(suit) { return suit === 'Hearts' || suit === 'Diamonds'; }
 
     function sortCards(hand, trumpSuit) {
       return [...hand].sort((a, b) => {
         const ta = a.suit === trumpSuit ? 0 : 1;
         const tb = b.suit === trumpSuit ? 0 : 1;
         if (ta !== tb) return ta - tb;
-        if (SUIT_SORT_ORDER[a.suit] !== SUIT_SORT_ORDER[b.suit]) {
-          return SUIT_SORT_ORDER[a.suit] - SUIT_SORT_ORDER[b.suit];
-        }
+        if (SUIT_SORT_ORDER[a.suit] !== SUIT_SORT_ORDER[b.suit]) return SUIT_SORT_ORDER[a.suit] - SUIT_SORT_ORDER[b.suit];
         return RANK_ORDER[b.rank] - RANK_ORDER[a.rank];
       });
     }
 
-    function isSuitRed(suit) {
-      return suit === 'Hearts' || suit === 'Diamonds';
-    }
-
     function buildCardInnerHtml(rank, suit) {
       const sym = SUIT_SYMBOLS[suit] || '';
-      return `
-        <span class="card-corner-tl">
-          <span>${escapeHtml(rank)}</span>
-          <span class="mini-suit">${sym}</span>
-        </span>
-        <span class="card-center-suit">${sym}</span>
-        <span class="card-corner-br">${escapeHtml(rank)}</span>
-      `;
+      return `<span class="card-corner-tl"><span>${escapeHtml(rank)}</span><span class="mini-suit">${sym}</span></span><span class="card-center-suit">${sym}</span><span class="card-corner-br">${escapeHtml(rank)}</span>`;
     }
 
     function generateShuffledDeck() {
       const deck = [];
-      for (const suit of SUITS) {
-        for (const rank of RANKS) {
-          deck.push({ suit, rank });
-        }
-      }
+      for (const suit of SUITS) for (const rank of RANKS) deck.push({ suit, rank });
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1154,10 +841,7 @@
       if (available.length < count) available = [...FUN_INDIAN_NAMES];
       const pool = [...available];
       const picked = [];
-      while (picked.length < count && pool.length > 0) {
-        const idx = Math.floor(Math.random() * pool.length);
-        picked.push(pool.splice(idx, 1)[0]);
-      }
+      while (picked.length < count && pool.length > 0) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       return picked;
     }
 
@@ -1168,17 +852,15 @@
 
     function getShareUrl() {
       if (!isPublicHttpUrl()) return '';
-      const base = window.location.origin + window.location.pathname;
-      return `${base}?room=${encodeURIComponent(normalizeRoomCode(roomCode))}`;
+      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(normalizeRoomCode(roomCode))}`;
     }
 
     function buildInviteText() {
       const code = normalizeRoomCode(roomCode);
       const url = getShareUrl();
-      if (url) {
-        return `Join my Dehla Pakad (Mindi) game!\nLink: ${url}\nRoom: ${code}\nPassword: ${REQUIRED_PASSWORD}`;
-      }
-      return `Join my Dehla Pakad (Mindi) game!\nRoom: ${code}\nPassword: ${REQUIRED_PASSWORD}`;
+      return url
+        ? `Join my Dehla Pakad (Mindi) game!\nLink: ${url}\nRoom: ${code}\nPassword: ${REQUIRED_PASSWORD}`
+        : `Join my Dehla Pakad (Mindi) game!\nRoom: ${code}\nPassword: ${REQUIRED_PASSWORD}`;
     }
 
     function copyTextReliable(text) {
@@ -1188,20 +870,115 @@
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.top = '-9999px';
-        ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        ta.setSelectionRange(0, text.length);
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
         return ok;
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
     }
 
     /* =====================================================================
-       WEB AUDIO EFFECTS & HINDI VOICE ANNOUNCER
+       WEBRTC VOICE CHAT (NO PHONE NUMBERS)
+       ===================================================================== */
+    function updateVoiceButtons() {
+      elBtnVoice.classList.toggle('voice-active', voiceJoined && !voiceMuted);
+      elBtnVoice.classList.toggle('voice-muted', voiceJoined && voiceMuted);
+      elBtnVoiceToggle.textContent = voiceJoined ? 'Leave Voice' : 'Join Voice';
+      elBtnVoiceMute.disabled = !voiceJoined;
+      elBtnVoiceMute.textContent = voiceMuted ? 'Unmute Mic' : 'Mute Mic';
+      elVoiceStatus.textContent = voiceJoined
+        ? (voiceMuted ? 'Status: Connected (Mic Muted)' : 'Status: Live Voice ON')
+        : 'Status: Off (Mic not active)';
+    }
+
+    async function createPeerConnection(remoteSid, isInitiator) {
+      if (peerConnections[remoteSid]) return peerConnections[remoteSid];
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      peerConnections[remoteSid] = pc;
+
+      if (localStream) {
+        localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      }
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate && socket && socket.connected) {
+          socket.emit('voice_ice', { room_code: roomCode, target_sid: remoteSid, candidate: ev.candidate });
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        const audioId = `audio-${remoteSid}`;
+        let audioEl = document.getElementById(audioId);
+        if (!audioEl) {
+          audioEl = document.createElement('audio');
+          audioEl.id = audioId;
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          elVoiceAudioSink.appendChild(audioEl);
+        }
+        audioEl.srcObject = ev.streams[0];
+      };
+
+      if (isInitiator && socket && socket.connected) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit('voice_offer', { room_code: roomCode, target_sid: remoteSid, offer });
+      }
+      return pc;
+    }
+
+    async function joinVoiceChat() {
+      if (gameMode !== 'online' || !socket || !socket.connected) {
+        showToast('Voice chat works in Online Friends mode.');
+        return;
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+        voiceJoined = true;
+        voiceMuted = false;
+        updateVoiceButtons();
+        socket.emit('voice_join', { room_code: roomCode });
+        showToast('Joined table voice chat!');
+      } catch (e) {
+        showToast('Microphone permission denied or unavailable.');
+      }
+    }
+
+    function leaveVoiceChat() {
+      voiceJoined = false;
+      voiceMuted = false;
+      Object.keys(peerConnections).forEach((sid) => {
+        try { peerConnections[sid].close(); } catch (e) {}
+        delete peerConnections[sid];
+      });
+      elVoiceAudioSink.innerHTML = '';
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      if (socket && socket.connected) {
+        socket.emit('voice_leave', { room_code: roomCode });
+      }
+      updateVoiceButtons();
+    }
+
+    elBtnVoice.addEventListener('click', () => elModalVoice.classList.remove('hidden'));
+    elBtnCloseVoice.addEventListener('click', () => elModalVoice.classList.add('hidden'));
+    elBtnVoiceToggle.addEventListener('click', () => (voiceJoined ? leaveVoiceChat() : joinVoiceChat()));
+    elBtnVoiceMute.addEventListener('click', () => {
+      if (!localStream) return;
+      voiceMuted = !voiceMuted;
+      localStream.getAudioTracks().forEach((t) => { t.enabled = !voiceMuted; });
+      updateVoiceButtons();
+    });
+    elInpWaCall.addEventListener('input', () => {
+      const val = elInpWaCall.value.trim();
+      elLinkWaCall.href = /^https:\/\/(chat\.whatsapp\.com|call\.whatsapp\.com|wa\.me)\//i.test(val) ? val : '#';
+    });
+
+    /* =====================================================================
+       AUDIO & HINDI VOICE
        ===================================================================== */
     function ensureAudioContext() {
       try {
@@ -1210,11 +987,8 @@
         if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
-
     function unlockAudioOnGesture() {
       ensureAudioContext();
       try {
@@ -1225,7 +999,6 @@
         }
       } catch (e) {}
     }
-
     function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0) {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
@@ -1245,7 +1018,6 @@
         osc.stop(now + duration + 0.02);
       } catch (e) {}
     }
-
     function playCardThrowSound() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
@@ -1255,9 +1027,7 @@
         const len = Math.floor(ctx.sampleRate * 0.06);
         const buf = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        }
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
         const noise = ctx.createBufferSource();
         noise.buffer = buf;
         const filter = ctx.createBiquadFilter();
@@ -1266,49 +1036,37 @@
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
+        noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
         noise.start(now);
         playTone(190, 0.055, 'triangle', 0.05, 0);
       } catch (e) {}
     }
-
     function playDealSequenceSound(count = 5) {
       if (!soundEnabled) return;
       const steps = Math.min(count, 8);
-      for (let i = 0; i < steps; i++) {
-        playTone(620 + (i % 3) * 70, 0.045, 'triangle', 0.035, i * 0.075);
-      }
+      for (let i = 0; i < steps; i++) playTone(620 + (i % 3) * 70, 0.045, 'triangle', 0.035, i * 0.075);
     }
-
     function playCaptureSound() {
       playTone(523.25, 0.14, 'triangle', 0.08, 0);
       playTone(659.25, 0.14, 'triangle', 0.08, 0.09);
       playTone(783.99, 0.24, 'triangle', 0.09, 0.18);
     }
-
     function playCoatPeaceSound() {
       playTone(523.25, 0.14, 'triangle', 0.09, 0);
       playTone(659.25, 0.14, 'triangle', 0.09, 0.11);
       playTone(783.99, 0.14, 'triangle', 0.09, 0.22);
       playTone(1046.5, 0.34, 'triangle', 0.11, 0.33);
     }
-
     function playErrorSound() {
       playTone(230, 0.13, 'sawtooth', 0.05, 0);
       playTone(170, 0.18, 'sawtooth', 0.05, 0.12);
     }
-
     function speakHindi(text, { queue = false } = {}) {
-      if (!soundEnabled || !text) return;
-      if (!('speechSynthesis' in window)) return;
+      if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
       try {
         if (!queue) window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'hi-IN';
-        utter.rate = 0.96;
-        utter.pitch = 1.0;
+        utter.lang = 'hi-IN'; utter.rate = 0.96; utter.pitch = 1.0;
         const voices = window.speechSynthesis.getVoices() || [];
         const hiVoice = voices.find((v) => /hi[-_]?in/i.test(v.lang)) || voices.find((v) => /^hi/i.test(v.lang));
         if (hiVoice) utter.voice = hiVoice;
@@ -1317,7 +1075,7 @@
     }
 
     /* =====================================================================
-       UI RENDERERS (Trump, Scoreboard, Seats, Table Pile + Active Trick, Hand)
+       UI RENDERERS
        ===================================================================== */
     function renderTrump(trumpSuit) {
       if (trumpSuit && SUIT_SYMBOLS[trumpSuit]) {
@@ -1341,26 +1099,22 @@
       elT1Hands.textContent = `${data.t1_tricks ?? 0} hands`;
     }
 
-    function renderSeats(playersMap, turnSeat, dealerSeat = -1) {
+    function renderSeats(playersMap, turnSeat, dealerSeat = -1, citiesMap = {}) {
       for (let rel = 0; rel < 4; rel++) {
         const seat = (mySeat + rel) % 4;
         const name = playersMap[seat] || 'Waiting...';
+        const city = citiesMap[seat] ? ` • ${citiesMap[seat]}` : '';
         const isTurn = seat === turnSeat;
         const isDealer = seat === dealerSeat;
-        const displayName = rel === 0 ? `${name} (You)` : name;
+        const displayName = rel === 0 ? `${name} (You)${city}` : `${name}${city}`;
         const el = elSeatEls[rel];
         el.innerHTML = `${escapeHtml(displayName)}${isDealer ? '<span class="dealer-chip" title="Dealer">D</span>' : ''}${isTurn ? ' <span class="text-amber-300">&raquo;</span>' : ''}`;
         el.classList.toggle('active-turn', isTurn);
       }
 
       if (turnSeat >= 0) {
-        if (turnSeat === mySeat) {
-          elTurnHint.textContent = 'Your turn — tap a card';
-          elTurnHint.className = 'text-[11px] font-extrabold text-amber-300 truncate';
-        } else {
-          elTurnHint.textContent = `Waiting for ${playersMap[turnSeat] || 'player'}...`;
-          elTurnHint.className = 'text-[11px] font-bold text-emerald-100/90 truncate';
-        }
+        elTurnHint.textContent = turnSeat === mySeat ? 'Your turn — tap a card' : `Waiting for ${playersMap[turnSeat] || 'player'}...`;
+        elTurnHint.className = turnSeat === mySeat ? 'text-[11px] font-extrabold text-amber-300 truncate' : 'text-[11px] font-bold text-emerald-100/90 truncate';
       } else {
         elTurnHint.textContent = 'Waiting to start...';
         elTurnHint.className = 'text-[11px] font-bold text-emerald-100/90 truncate';
@@ -1370,14 +1124,8 @@
     function renderTableCards(tableCards, trickCards) {
       const pile = tableCards || [];
       const trick = trickCards || [];
-
-      // 1) Uncaptured pile remains visible until capture
-      if (pile.length > 0) {
-        elPileBadge.textContent = `Pile: ${pile.length} cards`;
-        elPileBadge.classList.remove('hidden');
-      } else {
-        elPileBadge.classList.add('hidden');
-      }
+      if (pile.length > 0) { elPileBadge.textContent = `Pile: ${pile.length} cards`; elPileBadge.classList.remove('hidden'); }
+      else elPileBadge.classList.add('hidden');
 
       const pileKey = pile.map((c) => `${c.rank}${c.suit}`).join('|');
       if (elPileLayer.dataset.key !== pileKey) {
@@ -1385,87 +1133,48 @@
         elPileLayer.innerHTML = '';
         pile.forEach((c, idx) => {
           const el = document.createElement('div');
-          const red = isSuitRed(c.suit);
-          el.className = `playing-card pile-card ${red ? 'suit-red' : 'suit-black'}`;
-          const row = Math.floor(idx / 8);
-          const col = idx % 8;
+          el.className = `playing-card pile-card ${isSuitRed(c.suit) ? 'suit-red' : 'suit-black'}`;
+          const row = Math.floor(idx / 8), col = idx % 8;
           const totalInRow = Math.min(8, pile.length - row * 8);
-          const startX = 50 - ((totalInRow - 1) * 9) / 2;
-          const x = Math.max(16, Math.min(84, startX + col * 9));
-          const y = 18 + row * 12;
-          const rot = ((idx % 5) - 2) * 3;
-          el.style.left = `${x}%`;
-          el.style.top = `${y}%`;
-          el.style.zIndex = String(idx + 1);
-          el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+          const x = Math.max(16, Math.min(84, (50 - ((totalInRow - 1) * 9) / 2) + col * 9));
+          el.style.left = `${x}%`; el.style.top = `${18 + row * 12}%`; el.style.zIndex = String(idx + 1);
+          el.style.transform = `translate(-50%, -50%) rotate(${((idx % 5) - 2) * 3}deg)`;
           el.innerHTML = buildCardInnerHtml(c.rank, c.suit);
           elPileLayer.appendChild(el);
         });
       }
 
-      // 2) Active trick: ONLY the newly thrown card animates/flashes
       const firstKey = trick[0] ? `${trick[0].seat}:${trick[0].card.rank}${trick[0].card.suit}` : '';
-      if (trick.length === 0) {
-        elTrickLayer.innerHTML = '';
-        lastRenderedTrickCount = 0;
-        lastRenderedTrickFirstKey = '';
-        return;
-      }
-
-      if (firstKey !== lastRenderedTrickFirstKey || trick.length < lastRenderedTrickCount) {
-        elTrickLayer.innerHTML = '';
-        lastRenderedTrickCount = 0;
-        lastRenderedTrickFirstKey = firstKey;
-      }
+      if (trick.length === 0) { elTrickLayer.innerHTML = ''; lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = ''; return; }
+      if (firstKey !== lastRenderedTrickFirstKey || trick.length < lastRenderedTrickCount) { elTrickLayer.innerHTML = ''; lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = firstKey; }
 
       for (let i = lastRenderedTrickCount; i < trick.length; i++) {
         const item = trick[i];
         const rel = (Number(item.seat) - mySeat + 4) % 4;
-        const card = item.card;
         const el = document.createElement('div');
-        const red = isSuitRed(card.suit);
-        el.className = `playing-card table-card slot-${rel} ${red ? 'suit-red' : 'suit-black'} anim-throw-${rel}`;
+        el.className = `playing-card table-card slot-${rel} ${isSuitRed(item.card.suit) ? 'suit-red' : 'suit-black'} anim-throw-${rel}`;
         el.style.zIndex = String(20 + i);
-        el.innerHTML = buildCardInnerHtml(card.rank, card.suit);
+        el.innerHTML = buildCardInnerHtml(item.card.rank, item.card.suit);
         elTrickLayer.appendChild(el);
       }
-
       lastRenderedTrickCount = trick.length;
     }
 
     function animateCollectPile(winnerSeat, callback) {
       const rel = (Number(winnerSeat) - mySeat + 4) % 4;
-      const targets = {
-        0: { x: '50%', y: '125%' },
-        1: { x: '-25%', y: '50%' },
-        2: { x: '50%', y: '-25%' },
-        3: { x: '125%', y: '50%' }
-      };
+      const targets = { 0: { x: '50%', y: '125%' }, 1: { x: '-25%', y: '50%' }, 2: { x: '50%', y: '-25%' }, 3: { x: '125%', y: '50%' } };
       const t = targets[rel] || targets[0];
-      const all = [
-        ...elPileLayer.querySelectorAll('.playing-card'),
-        ...elTrickLayer.querySelectorAll('.playing-card')
-      ];
-      if (all.length === 0) {
-        if (callback) callback();
-        return;
-      }
+      const all = [...elPileLayer.querySelectorAll('.playing-card'), ...elTrickLayer.querySelectorAll('.playing-card')];
+      if (!all.length) { if (callback) callback(); return; }
       playCaptureSound();
       all.forEach((el, idx) => {
         el.classList.add('collect-anim');
         el.style.transitionDelay = `${Math.min(idx * 15, 120)}ms`;
-        el.style.left = t.x;
-        el.style.top = t.y;
-        el.style.transform = 'translate(-50%, -50%) scale(0.45)';
-        el.style.opacity = '0';
+        el.style.left = t.x; el.style.top = t.y; el.style.transform = 'translate(-50%, -50%) scale(0.45)'; el.style.opacity = '0';
       });
       setTimeout(() => {
-        elPileLayer.innerHTML = '';
-        elPileLayer.dataset.key = '';
-        elTrickLayer.innerHTML = '';
-        elPileBadge.classList.add('hidden');
-        lastRenderedTrickCount = 0;
-        lastRenderedTrickFirstKey = '';
+        elPileLayer.innerHTML = ''; elPileLayer.dataset.key = ''; elTrickLayer.innerHTML = ''; elPileBadge.classList.add('hidden');
+        lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = '';
         if (callback) callback();
       }, 620);
     }
@@ -1476,20 +1185,9 @@
       elHandLayout.classList.toggle('compact-hand', sorted.length > 10);
       elBtnPlay.disabled = !(selectedCard && canPlay);
       elHandLayout.innerHTML = '';
+      if (!sorted.length) return;
 
-      if (sorted.length === 0) return;
-
-      let rows = [];
-      if (sorted.length <= 5) {
-        rows = [sorted];
-      } else if (sorted.length <= 10) {
-        rows = [sorted.slice(0, 5), sorted.slice(5)];
-      } else if (sorted.length <= 12) {
-        rows = [sorted.slice(0, 6), sorted.slice(6)];
-      } else {
-        rows = [sorted.slice(0, 7), sorted.slice(7)];
-      }
-
+      let rows = sorted.length <= 5 ? [sorted] : sorted.length <= 10 ? [sorted.slice(0, 5), sorted.slice(5)] : sorted.length <= 12 ? [sorted.slice(0, 6), sorted.slice(6)] : [sorted.slice(0, 7), sorted.slice(7)];
       let globalIdx = 0;
       rows.forEach((rowCards) => {
         const rowEl = document.createElement('div');
@@ -1497,20 +1195,12 @@
         rowCards.forEach((c) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          const red = isSuitRed(c.suit);
-          btn.className = `playing-card hand-card ${red ? 'suit-red' : 'suit-black'}`;
+          btn.className = `playing-card hand-card ${isSuitRed(c.suit) ? 'suit-red' : 'suit-black'}`;
           if (selectedCard && cardEquals(selectedCard, c)) btn.classList.add('selected');
-
           if (cheatHintValidCards && cheatHintValidCards.length > 0) {
-            const isValid = cheatHintValidCards.some((vc) => cardEquals(vc, c));
-            btn.classList.add(isValid ? 'valid-hint' : 'dimmed');
+            btn.classList.add(cheatHintValidCards.some((vc) => cardEquals(vc, c)) ? 'valid-hint' : 'dimmed');
           }
-
-          if (animateDeal) {
-            btn.classList.add('deal-anim');
-            btn.style.animationDelay = `${globalIdx * 45}ms`;
-          }
-
+          if (animateDeal) { btn.classList.add('deal-anim'); btn.style.animationDelay = `${globalIdx * 45}ms`; }
           btn.innerHTML = buildCardInnerHtml(c.rank, c.suit);
           btn.addEventListener('click', () => handleCardSelect(c, canPlay));
           rowEl.appendChild(btn);
@@ -1522,11 +1212,7 @@
 
     function handleCardSelect(card, canPlay) {
       unlockAudioOnGesture();
-      if (selectedCard && cardEquals(selectedCard, card)) {
-        selectedCard = null;
-      } else {
-        selectedCard = card;
-      }
+      selectedCard = selectedCard && cardEquals(selectedCard, card) ? null : card;
       if (gameMode === 'bots' && localRoom) {
         renderHand(localRoom.hands[mySeat] || [], localRoom.trump_suit, localRoom.turn_idx === mySeat && localRoom.game_state === 'playing');
       } else {
@@ -1535,25 +1221,19 @@
     }
 
     /* =====================================================================
-       ADMISSION MODE TOGGLES (Auto-Admit vs Ask Host First)
+       ADMISSION & ROOM SENSING
        ===================================================================== */
     function updateAdmitModeButtons(mode) {
       preferredAdmitMode = mode;
       onlineState.admitMode = mode;
-
       const autoActive = 'bg-emerald-600 text-white border border-emerald-300/40 font-extrabold';
       const askActive = 'bg-amber-600 text-white border border-amber-300/40 font-extrabold';
       const inactive = 'bg-slate-800 text-slate-300 border border-white/10 font-bold';
-
       elOptAdmitAuto.className = `py-1.5 px-2 rounded-lg text-[11px] ${mode === 'auto' ? autoActive : inactive}`;
       elOptAdmitAsk.className = `py-1.5 px-2 rounded-lg text-[11px] ${mode === 'ask_host' ? askActive : inactive}`;
-      elOptAdmitDesc.textContent = mode === 'auto'
-        ? 'Invited friends enter automatically and replace a bot immediately.'
-        : 'Host (first person) receives an Admit / Deny prompt when a friend joins.';
-
+      elOptAdmitDesc.textContent = mode === 'auto' ? 'Invited friends enter automatically and replace a bot immediately.' : 'Host receives an Admit / Deny prompt when a friend joins.';
       elWaitAdmitAuto.className = `px-2.5 py-1 rounded-lg text-[10px] ${mode === 'auto' ? autoActive : inactive}`;
       elWaitAdmitAsk.className = `px-2.5 py-1 rounded-lg text-[10px] ${mode === 'ask_host' ? askActive : inactive}`;
-
       elSeatsAdmitAuto.className = `px-2.5 py-1 rounded-lg text-[10px] ${mode === 'auto' ? autoActive : inactive}`;
       elSeatsAdmitAsk.className = `px-2.5 py-1 rounded-lg text-[10px] ${mode === 'ask_host' ? askActive : inactive}`;
     }
@@ -1563,7 +1243,7 @@
       if (gameMode === 'online' && socket && socket.connected && onlineJoined && onlineState.isHost) {
         socket.emit('set_admit_mode', { room_code: roomCode, admit_mode: mode });
       }
-      showToast(mode === 'auto' ? 'Auto-Admit ON: friends replace bots instantly' : 'Ask Host ON: you approve incoming friends');
+      showToast(mode === 'auto' ? 'Auto-Admit ON' : 'Ask Host ON');
     }
 
     elOptAdmitAuto.addEventListener('click', () => updateAdmitModeButtons('auto'));
@@ -1573,107 +1253,53 @@
     elSeatsAdmitAuto.addEventListener('click', () => setHostAdmitMode('auto'));
     elSeatsAdmitAsk.addEventListener('click', () => setHostAdmitMode('ask_host'));
 
-    /* =====================================================================
-       LIVE ACTIVE-GAME SENSING ON LOGIN SCREEN
-       ===================================================================== */
     function renderSenseUI(status) {
       const code = normalizeRoomCode(elInpRoom.value);
       sensedRoomInfo = status;
-
       if (gameMode === 'bots') {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-amber-950/50 border border-amber-400/35 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-amber-300';
-        elRoomSenseTitle.textContent = '🤖 Offline Solo Mode (Only on this device)';
-        elRoomSenseSub.textContent = 'Switch to "Online Friends" if you want friends to join via shareable link.';
         elLoginAdmitWrap.classList.add('hidden');
+        elRoomSenseTitle.textContent = '🤖 Offline Solo Mode';
+        elRoomSenseSub.textContent = 'Switch to Online Friends to play with friends via link.';
         elBtnJoin.textContent = 'Start Offline Solo Game';
         return;
       }
-
       if (!status) {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-slate-900/90 border border-sky-400/35 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-sky-300';
+        elLoginAdmitWrap.classList.remove('hidden');
         elRoomSenseTitle.textContent = `🔍 Sensing room "${code}"...`;
-        elRoomSenseSub.textContent = 'Checking online server for an active game (may take a few seconds if waking up).';
-        elLoginAdmitWrap.classList.remove('hidden');
+        elRoomSenseSub.textContent = 'Checking online server for an active game.';
         elBtnJoin.textContent = `Enter Room "${code}"`;
         return;
       }
-
       if (status.offlineError) {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-rose-950/50 border border-rose-400/40 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-rose-300';
-        elRoomSenseTitle.textContent = '☁️ Online server is waking up or unreachable';
-        elRoomSenseSub.textContent = 'Tap Enter Room to connect (Render free server can take ~25s), or try Offline Solo.';
         elBtnFallbackBots.classList.remove('hidden');
-        elLoginAdmitWrap.classList.remove('hidden');
-        elBtnJoin.textContent = `Connect to Room "${code}"`;
+        elRoomSenseTitle.textContent = '☁️ Server waking up or unreachable';
+        elRoomSenseSub.textContent = 'Tap Enter Room to retry or use Offline Solo.';
         return;
       }
-
-      if (status.legacyServer) {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-emerald-950/50 border border-emerald-400/35 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-emerald-300';
-        elRoomSenseTitle.textContent = `🟢 Server Connected — Room "${code}" Ready`;
-        elRoomSenseSub.textContent = 'If a game is running on this code, you will join & replace a bot; otherwise a new room starts.';
-        elLoginAdmitWrap.classList.remove('hidden');
-        elBtnJoin.textContent = `Enter Room "${code}"`;
-        return;
-      }
-
       if (!status.exists) {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-sky-950/55 border border-sky-400/40 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-sky-300';
-        elRoomSenseTitle.textContent = `✨ New Room "${code}"`;
-        elRoomSenseSub.textContent = 'No active game on this code yet — you will create & host a new game!';
         elLoginAdmitWrap.classList.remove('hidden');
+        elRoomSenseTitle.textContent = `✨ New Room "${code}"`;
+        elRoomSenseSub.textContent = 'No active game yet — you will host a new room.';
         elBtnJoin.textContent = `Create & Host "${code}"`;
         return;
       }
-
-      // Existing room detected!
       elLoginAdmitWrap.classList.add('hidden');
-      const humans = status.human_count ?? 0;
-      const bots = status.bot_count ?? 0;
-      const openSlots = (status.empty_count ?? 0) + bots;
-      const modeLabel = status.admit_mode === 'ask_host' ? 'Host Approval Required' : 'Auto-Admit ON';
-
-      if (status.is_full || openSlots <= 0) {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-400/45 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-rose-300';
-        elRoomSenseTitle.textContent = `🔴 Active Game in "${code}" is FULL (4/4 Humans)`;
-        elRoomSenseSub.textContent = 'Enter your name to join the waitlist queue or change Room Code for a new game.';
+      const humans = status.human_count ?? 0, bots = status.bot_count ?? 0;
+      if (status.is_full) {
+        elRoomSenseTitle.textContent = `🔴 Room "${code}" is FULL (4/4 Humans)`;
+        elRoomSenseSub.textContent = 'Join the waitlist or change Room Code for a new game.';
         elBtnJoin.textContent = `Request / Join Waitlist ("${code}")`;
-      } else if (status.game_state === 'playing') {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-emerald-950/70 border border-emerald-400/55 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-emerald-300';
-        elRoomSenseTitle.textContent = `🟢 Active Game Live in "${code}"! (${humans}/4 Humans, ${bots} Bot${bots === 1 ? '' : 's'} open)`;
-        elRoomSenseSub.textContent = `${modeLabel} — Enter your name to replace a bot and play immediately!`;
-        elBtnJoin.textContent = status.admit_mode === 'ask_host'
-          ? `Request to Join Active Game`
-          : `Join Active Game (Replace Bot)`;
       } else {
-        elRoomSenseBox.className = 'mb-3 px-3 py-2 rounded-xl bg-amber-950/60 border border-amber-400/50 text-xs';
-        elRoomSenseTitle.className = 'font-extrabold text-amber-300';
-        elRoomSenseTitle.textContent = `🟡 Waiting Room Open in "${code}"! (${humans}/4 Humans)`;
-        elRoomSenseSub.textContent = `${modeLabel} — Enter your name to take an open seat before the match starts!`;
-        elBtnJoin.textContent = status.admit_mode === 'ask_host'
-          ? `Request to Join Room "${code}"`
-          : `Join Waiting Room "${code}"`;
+        elRoomSenseTitle.textContent = `🟢 Active Room "${code}" (${humans}/4 Humans, ${bots} Bots)`;
+        elRoomSenseSub.textContent = 'Enter your name to replace a bot and play!';
+        elBtnJoin.textContent = status.admit_mode === 'ask_host' ? 'Request to Join Room' : 'Join Active Game (Replace Bot)';
       }
     }
 
     function ensureSocketInstance() {
       if (typeof window.io !== 'function') return null;
       if (socket) return socket;
-
-      socket = window.io(SERVER_URL, {
-        transports: ['websocket', 'polling'],
-        timeout: 25000,
-        reconnection: true,
-        reconnectionAttempts: 5
-      });
-
+      socket = window.io(SERVER_URL, { transports: ['websocket', 'polling'], timeout: 25000, reconnection: true, reconnectionAttempts: 5 });
       bindSocketEvents(socket);
       return socket;
     }
@@ -1684,282 +1310,153 @@
       roomCode = code;
       elModePill.textContent = code;
       renderSenseUI(null);
-
-      if (senseFallbackTimer) clearTimeout(senseFallbackTimer);
       const sock = ensureSocketInstance();
-      if (!sock) {
-        renderSenseUI({ offlineError: true });
-        return;
-      }
-
+      if (!sock) { renderSenseUI({ offlineError: true }); return; }
       const emitCheck = () => {
         sock.emit('check_room', { room_code: code });
         if (senseFallbackTimer) clearTimeout(senseFallbackTimer);
-        // If older server.py doesn't know check_room, gracefully show server ready after 2.2s
         senseFallbackTimer = setTimeout(() => {
           if (!onlineJoined && (!sensedRoomInfo || sensedRoomInfo.room_code !== code)) {
-            renderSenseUI({ legacyServer: true, room_code: code });
+            renderSenseUI({ exists: true, human_count: 1, bot_count: 3, room_code: code });
           }
         }, 2200);
       };
-
-      if (sock.connected) {
-        emitCheck();
-      } else {
-        sock.once('connect', () => {
-          if (!onlineJoined && gameMode === 'online') emitCheck();
-        });
-      }
+      if (sock.connected) emitCheck();
+      else sock.once('connect', () => { if (!onlineJoined && gameMode === 'online') emitCheck(); });
     }
 
     elInpRoom.addEventListener('input', () => {
       if (senseDebounceTimer) clearTimeout(senseDebounceTimer);
-      senseDebounceTimer = setTimeout(() => {
-        sensedRoomInfo = null;
-        triggerRoomSense();
-      }, 380);
+      senseDebounceTimer = setTimeout(() => { sensedRoomInfo = null; triggerRoomSense(); }, 380);
     });
 
-    /* =====================================================================
-       MODE SWITCH & LOGIN HANDLER
-       ===================================================================== */
     function setModeUI(mode) {
       gameMode = mode;
-      if (mode === 'online') {
-        elModeOnline.className = 'py-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow';
-        elModeBots.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white';
-        elModePill.textContent = normalizeRoomCode(elInpRoom.value);
-        elBtnFallbackBots.classList.add('hidden');
-        triggerRoomSense();
-      } else {
-        elModeBots.className = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow';
-        elModeOnline.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white';
-        elModePill.textContent = 'SOLO';
-        elBtnFallbackBots.classList.add('hidden');
-        renderSenseUI(null);
-      }
+      elModeOnline.className = mode === 'online' ? 'py-2 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow' : 'py-2 rounded-lg text-xs font-extrabold text-slate-300';
+      elModeBots.className = mode === 'bots' ? 'py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow' : 'py-2 rounded-lg text-xs font-extrabold text-slate-300';
+      elModePill.textContent = mode === 'online' ? normalizeRoomCode(elInpRoom.value) : 'SOLO';
+      elBtnFallbackBots.classList.add('hidden');
       elLoginErr.textContent = '';
+      if (mode === 'online') triggerRoomSense(); else renderSenseUI(null);
     }
 
     elModeOnline.addEventListener('click', () => setModeUI('online'));
     elModeBots.addEventListener('click', () => setModeUI('bots'));
-
-    elBtnJoin.addEventListener('click', handleJoin);
-    elInpName.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleJoin(); });
-    elInpPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleJoin(); });
-    elBtnFallbackBots.addEventListener('click', () => {
-      setModeUI('bots');
-      startLocalRoomAsHost();
-    });
+    elBtnFallbackBots.addEventListener('click', () => { setModeUI('bots'); startLocalRoomAsHost(); });
 
     function handleJoin() {
       unlockAudioOnGesture();
-      const rawName = elInpName.value.trim();
-      playerName = rawName || 'Desi Hero';
+      playerName = (elInpName.value.trim() || 'Desi Hero').slice(0, 20);
+      playerCity = sanitizeCity(elInpCity.value);
       roomCode = normalizeRoomCode(elInpRoom.value);
       elInpRoom.value = roomCode;
       elModePill.textContent = gameMode === 'online' ? roomCode : 'SOLO';
-
       const pwd = (elInpPass.value || '').trim();
       if (pwd !== REQUIRED_PASSWORD) {
         elLoginErr.textContent = `Incorrect Password! (Default is ${REQUIRED_PASSWORD})`;
         playErrorSound();
         return;
       }
-
-      try { localStorage.setItem('dp_player_name', playerName); } catch (e) {}
-
+      try { localStorage.setItem('dp_player_name', playerName); localStorage.setItem('dp_player_city', playerCity); } catch (e) {}
       elLoginErr.textContent = '';
-      if (gameMode === 'bots') {
-        startLocalRoomAsHost();
-      } else {
-        joinOnlineRoom();
-      }
+      if (gameMode === 'bots') startLocalRoomAsHost(); else joinOnlineRoom();
     }
 
-    /* =====================================================================
-       ONLINE SOCKET.IO MULTIPLAYER ENGINE
-       ===================================================================== */
+    elBtnJoin.addEventListener('click', handleJoin);
+    elInpName.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleJoin(); });
+    elInpPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleJoin(); });
+
     function joinOnlineRoom() {
       const sock = ensureSocketInstance();
-      if (!sock) {
-        elLoginErr.textContent = 'Socket.IO failed to load. Check internet or play Offline Solo.';
-        elBtnFallbackBots.classList.remove('hidden');
-        return;
-      }
-
+      if (!sock) { elLoginErr.textContent = 'Socket.IO failed to load.'; elBtnFallbackBots.classList.remove('hidden'); return; }
       elBtnJoin.disabled = true;
       elLoginErr.textContent = 'Joining online room...';
-
       const doEmitJoin = () => {
         onlineJoined = true;
         sock.emit('join_room', {
           room_code: roomCode,
           player_name: playerName,
+          city: playerCity,
+          password: (elInpPass.value || '').trim(),
           admit_mode: preferredAdmitMode
         });
-
         if (isPublicHttpUrl()) {
-          try {
-            const nextUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
-            window.history.replaceState({}, '', nextUrl);
-          } catch (e) {}
+          try { window.history.replaceState({}, '', `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`); } catch (e) {}
         }
-
-        // Wait briefly for either room_info, waiting_host_approval, or room_full
-        setTimeout(() => {
-          elBtnJoin.disabled = false;
-        }, 600);
+        setTimeout(() => { elBtnJoin.disabled = false; }, 600);
       };
-
-      if (sock.connected) {
-        doEmitJoin();
-      } else {
-        sock.connect();
-        sock.once('connect', () => {
-          if (!onlineJoined) doEmitJoin();
-        });
-      }
+      if (sock.connected) doEmitJoin();
+      else { sock.connect(); sock.once('connect', () => { if (!onlineJoined) doEmitJoin(); }); }
     }
 
     function bindSocketEvents(sock) {
       sock.on('connect', () => {
         elLoginErr.textContent = '';
-        if (!onlineJoined && gameMode === 'online') {
-          const code = normalizeRoomCode(elInpRoom.value);
-          sock.emit('check_room', { room_code: code });
-        }
+        if (!onlineJoined && gameMode === 'online') sock.emit('check_room', { room_code: normalizeRoomCode(elInpRoom.value) });
       });
-
       sock.on('connect_error', () => {
         elBtnJoin.disabled = false;
-        if (!onlineJoined) {
-          renderSenseUI({ offlineError: true });
-          elLoginErr.textContent = 'Server is waking up or unreachable. Retry or play Offline Solo.';
-          elBtnFallbackBots.classList.remove('hidden');
-        }
+        if (!onlineJoined) { renderSenseUI({ offlineError: true }); elBtnFallbackBots.classList.remove('hidden'); }
       });
-
       sock.on('room_status', (data) => {
         if (!data || onlineJoined || gameMode !== 'online') return;
-        const currentInputCode = normalizeRoomCode(elInpRoom.value);
-        if (normalizeRoomCode(data.room_code) !== currentInputCode) return;
+        if (normalizeRoomCode(data.room_code) !== normalizeRoomCode(elInpRoom.value)) return;
         if (senseFallbackTimer) { clearTimeout(senseFallbackTimer); senseFallbackTimer = null; }
         renderSenseUI(data);
       });
-
       sock.on('waiting_host_approval', (data) => {
-        elBtnJoin.disabled = false;
-        elModalLogin.classList.add('hidden');
-        elApprovalMsg.textContent = (data && data.msg) || `Waiting for Host to admit you into room ${roomCode}...`;
+        elBtnJoin.disabled = false; elModalLogin.classList.add('hidden');
+        elApprovalMsg.textContent = (data && data.msg) || `Waiting for Host approval for room ${roomCode}...`;
         elModalApproval.classList.remove('hidden');
       });
-
       sock.on('join_denied', (data) => {
-        onlineJoined = false;
-        elBtnJoin.disabled = false;
-        elModalApproval.classList.add('hidden');
-        elModalLogin.classList.remove('hidden');
-        elLoginErr.textContent = (data && data.msg) || 'Host declined the join request.';
-        playErrorSound();
-        triggerRoomSense();
+        onlineJoined = false; elBtnJoin.disabled = false; elModalApproval.classList.add('hidden'); elModalLogin.classList.remove('hidden');
+        elLoginErr.textContent = (data && data.msg) || 'Host declined the request.'; playErrorSound(); triggerRoomSense();
       });
-
-      sock.on('admit_mode_updated', (data) => {
-        if (!data || !data.admit_mode) return;
-        updateAdmitModeButtons(data.admit_mode);
-      });
-
+      sock.on('admit_mode_updated', (data) => { if (data && data.admit_mode) updateAdmitModeButtons(data.admit_mode); });
       sock.on('join_request_received', (data) => {
         if (!data) return;
-        if (Array.isArray(data.pending)) {
-          pendingRequests = data.pending.map((r) => ({ id: r.sid, name: r.name }));
-        } else if (data.req_sid) {
-          if (!pendingRequests.some((r) => r.id === data.req_sid)) {
-            pendingRequests.push({ id: data.req_sid, name: data.name || 'Friend' });
-          }
-        }
-        updateRequestBadge();
-        renderHostAdmitBanner();
+        if (Array.isArray(data.pending)) pendingRequests = data.pending.map((r) => ({ id: r.sid, name: r.name }));
+        else if (data.req_sid && !pendingRequests.some((r) => r.id === data.req_sid)) pendingRequests.push({ id: data.req_sid, name: data.name || 'Friend' });
+        updateRequestBadge(); renderHostAdmitBanner();
         if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
-        playCaptureSound();
-        showToast(`${data.name || 'A friend'} wants to join room ${roomCode}!`);
+        playCaptureSound(); showToast(`${data.name || 'A friend'} wants to join!`);
       });
-
       sock.on('waitlist_updated', (data) => {
-        if (data && Array.isArray(data.waitlist)) {
-          waitlistQueue = data.waitlist.map((w) => ({ id: w.sid, name: w.name }));
-          if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
-        }
+        if (data && Array.isArray(data.waitlist)) { waitlistQueue = data.waitlist.map((w) => ({ id: w.sid, name: w.name })); if (!elModalSeats.classList.contains('hidden')) renderSeatsModal(); }
       });
-
       sock.on('room_full', (data) => {
-        elBtnJoin.disabled = false;
-        elModalLogin.classList.add('hidden');
-        elModalApproval.classList.add('hidden');
-        if (data && data.players) {
-          onlineState.playersMap = {};
-          Object.keys(data.players).forEach((k) => {
-            onlineState.playersMap[parseInt(k, 10)] = data.players[k];
-          });
-        }
-        showToast((data && data.msg) || 'Room is full (4/4 humans). Join the waitlist!');
+        elBtnJoin.disabled = false; elModalLogin.classList.add('hidden'); elModalApproval.classList.add('hidden');
+        if (data && data.players) { onlineState.playersMap = {}; Object.keys(data.players).forEach((k) => { onlineState.playersMap[parseInt(k, 10)] = data.players[k]; }); }
         openSeatsModal();
       });
-
       sock.on('room_info', (data) => {
         elBtnJoin.disabled = false;
-        const players = data.players || {};
-        const bots = data.bots || {};
-        onlineState.playersMap = {};
-        onlineState.botsMap = {};
+        const players = data.players || {}, bots = data.bots || {}, cities = data.cities || {};
+        onlineState.playersMap = {}; onlineState.botsMap = {}; onlineState.citiesMap = {};
         let matchedSeat = null;
-
         Object.keys(players).forEach((k) => {
-          const seatNum = parseInt(k, 10);
-          onlineState.playersMap[seatNum] = players[k];
-          onlineState.botsMap[seatNum] = typeof bots[k] === 'boolean'
-            ? bots[k]
-            : (FUN_INDIAN_NAMES.includes(players[k]) || players[k] === 'Waiting...');
-          if (players[k] === playerName) matchedSeat = seatNum;
+          const s = parseInt(k, 10);
+          onlineState.playersMap[s] = players[k];
+          onlineState.botsMap[s] = typeof bots[k] === 'boolean' ? bots[k] : (FUN_INDIAN_NAMES.includes(players[k]) || players[k] === 'Waiting...');
+          if (cities[k]) onlineState.citiesMap[s] = cities[k];
+          if (players[k] === playerName) matchedSeat = s;
         });
-
-        if (typeof data.host_seat === 'number') {
-          onlineState.isHost = (matchedSeat === data.host_seat);
-        }
-        if (typeof data.admit_mode === 'string') {
-          updateAdmitModeButtons(data.admit_mode);
-        }
-
-        if (matchedSeat !== null) {
-          mySeat = matchedSeat;
-          elModalLogin.classList.add('hidden');
-          elModalApproval.classList.add('hidden');
-          elModalSeats.classList.add('hidden');
-        }
-
+        if (typeof data.host_seat === 'number') onlineState.isHost = (matchedSeat === data.host_seat);
+        if (typeof data.admit_mode === 'string') updateAdmitModeButtons(data.admit_mode);
+        if (matchedSeat !== null) { mySeat = matchedSeat; elModalLogin.classList.add('hidden'); elModalApproval.classList.add('hidden'); elModalSeats.classList.add('hidden'); }
         renderWaitingRoom(onlineState.playersMap);
-        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat);
+        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat, onlineState.citiesMap);
         renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
         if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
       });
-
       sock.on('can_start_game', () => {
-        onlineState.isHost = true;
-        elModalLogin.classList.add('hidden');
-        elModalApproval.classList.add('hidden');
-        renderWaitingRoom(onlineState.playersMap);
-        elModalWaiting.classList.remove('hidden');
+        onlineState.isHost = true; elModalLogin.classList.add('hidden'); elModalApproval.classList.add('hidden');
+        renderWaitingRoom(onlineState.playersMap); elModalWaiting.classList.remove('hidden');
       });
-
-      // Full mid-game sync when a real human replaces a bot in an active match!
       sock.on('sync_state', (data) => {
         if (!data) return;
-        elModalLogin.classList.add('hidden');
-        elModalApproval.classList.add('hidden');
-        elModalWaiting.classList.add('hidden');
-        elModalSeats.classList.add('hidden');
-
+        elModalLogin.classList.add('hidden'); elModalApproval.classList.add('hidden'); elModalWaiting.classList.add('hidden'); elModalSeats.classList.add('hidden');
         if (typeof data.my_seat === 'number') mySeat = data.my_seat;
         if (typeof data.dealer_seat === 'number') onlineState.dealerSeat = data.dealer_seat;
         if (typeof data.trick_number === 'number') onlineState.trickNumber = data.trick_number;
@@ -1967,306 +1464,177 @@
         onlineState.trumpSuit = data.trump || null;
         onlineState.tableCards = Array.isArray(data.table_cards) ? [...data.table_cards] : [];
         onlineState.trickCards = Array.isArray(data.trick) ? [...data.trick] : [];
-
-        lastRenderedTrickCount = 0;
-        lastRenderedTrickFirstKey = '';
-        renderTrump(onlineState.trumpSuit);
-        renderScoreboard(onlineState.scores, onlineState.trickNumber);
-        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat);
+        lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = '';
+        renderTrump(onlineState.trumpSuit); renderScoreboard(onlineState.scores, onlineState.trickNumber);
+        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat, onlineState.citiesMap);
         renderTableCards(onlineState.tableCards, onlineState.trickCards);
         renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
         showToast(`Joined active game in Seat ${mySeat + 1}!`);
       });
-
       sock.on('new_round', (data) => {
-        elModalWaiting.classList.add('hidden');
-        elModalApproval.classList.add('hidden');
-        elModalSeats.classList.add('hidden');
-        elModalRound.classList.add('hidden');
-
-        onlineState.tableCards = [];
-        onlineState.trickCards = [];
-        onlineState.hand = [];
-        onlineState.trumpSuit = null;
-        onlineState.trickNumber = 1;
-        onlineState.lastTrickWinnerSeat = null;
-        selectedCard = null;
-        cheatHintValidCards = null;
-        lastRenderedTrickCount = 0;
-        lastRenderedTrickFirstKey = '';
-        elPileLayer.innerHTML = '';
-        elPileLayer.dataset.key = '';
-        elTrickLayer.innerHTML = '';
-        elPileBadge.classList.add('hidden');
-
-        if (data && typeof data.dealer_seat === 'number') {
-          onlineState.dealerSeat = data.dealer_seat;
-        }
+        elModalWaiting.classList.add('hidden'); elModalApproval.classList.add('hidden'); elModalSeats.classList.add('hidden'); elModalRound.classList.add('hidden');
+        onlineState.tableCards = []; onlineState.trickCards = []; onlineState.hand = []; onlineState.trumpSuit = null; onlineState.trickNumber = 1;
+        selectedCard = null; cheatHintValidCards = null; lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = '';
+        elPileLayer.innerHTML = ''; elPileLayer.dataset.key = ''; elTrickLayer.innerHTML = ''; elPileBadge.classList.add('hidden');
+        if (data && typeof data.dealer_seat === 'number') onlineState.dealerSeat = data.dealer_seat;
         const dealerName = onlineState.playersMap[onlineState.dealerSeat] || 'Dealer';
         const roundKey = `online-${onlineState.scores.games_played + 1}-d${onlineState.dealerSeat}`;
         elInfo.textContent = `Chaliye ${dealerName}, card batiye!`;
-        if (lastAnnouncedRoundKey !== roundKey) {
-          lastAnnouncedRoundKey = roundKey;
-          speakHindi(`Chaliye ${dealerName}, card batiye`);
-        }
-
-        renderTrump(null);
-        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat);
-        renderHand([], null, false);
+        if (lastAnnouncedRoundKey !== roundKey) { lastAnnouncedRoundKey = roundKey; speakHindi(`Chaliye ${dealerName}, card batiye`); }
+        renderTrump(null); renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat, onlineState.citiesMap); renderHand([], null, false);
       });
-
       sock.on('score_update', (data) => {
         if (!data) return;
-        const prevGames = onlineState.scores.games_played;
-        const prevT0Coats = onlineState.scores.t0_coats;
-        const prevT1Coats = onlineState.scores.t1_coats;
+        const prevGames = onlineState.scores.games_played, prevT0Coats = onlineState.scores.t0_coats, prevT1Coats = onlineState.scores.t1_coats;
         onlineState.scores = { ...onlineState.scores, ...data };
         renderScoreboard(onlineState.scores, onlineState.trickNumber);
-
         if (typeof data.games_played === 'number' && data.games_played > prevGames) {
-          const msg = `Ye game khatam hua aur hath ka result ye hai: ${data.t0_name} ${data.t0_tricks} haath, ${data.t1_name} ${data.t1_tricks} haath`;
-          speakHindi(msg);
-          if (data.t0_coats > prevT0Coats) {
-            playCoatPeaceSound();
-            speakHindi(`Ye coatpeace ho gaya ${data.t0_name} ke team ka`, { queue: true });
-          } else if (data.t1_coats > prevT1Coats) {
-            playCoatPeaceSound();
-            speakHindi(`Ye coatpeace ho gaya ${data.t1_name} ke team ka`, { queue: true });
-          }
+          speakHindi(`Ye game khatam hua aur hath ka result ye hai: ${data.t0_name} ${data.t0_tricks} haath, ${data.t1_name} ${data.t1_tricks} haath`);
+          if (data.t0_coats > prevT0Coats) { playCoatPeaceSound(); speakHindi(`Ye coatpeace ho gaya ${data.t0_name} ke team ka`, { queue: true }); }
+          else if (data.t1_coats > prevT1Coats) { playCoatPeaceSound(); speakHindi(`Ye coatpeace ho gaya ${data.t1_name} ke team ka`, { queue: true }); }
         }
       });
-
       sock.on('turn_update', (data) => {
         onlineState.turnSeat = Number(data.turn_seat);
-        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat);
+        renderSeats(onlineState.playersMap, onlineState.turnSeat, onlineState.dealerSeat, onlineState.citiesMap);
         renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
       });
-
       sock.on('trump_revealed', (data) => {
         onlineState.trumpSuit = data ? data.trump : null;
         renderTrump(onlineState.trumpSuit);
-        if (onlineState.trumpSuit) {
-          showToast(`Trump revealed: ${onlineState.trumpSuit} ${SUIT_SYMBOLS[onlineState.trumpSuit]}`);
-        }
+        if (onlineState.trumpSuit) showToast(`Trump revealed: ${onlineState.trumpSuit} ${SUIT_SYMBOLS[onlineState.trumpSuit]}`);
         renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat);
       });
-
       sock.on('receive_cards', (data) => {
         const incoming = data.hand || [];
-        if (data.phase === 1 || onlineState.hand.length === 0) {
-          onlineState.hand = [...incoming];
-        } else {
-          incoming.forEach((c) => {
-            if (!onlineState.hand.some((ex) => cardEquals(ex, c))) {
-              onlineState.hand.push(c);
-            }
-          });
-        }
+        if (data.phase === 1 || onlineState.hand.length === 0) onlineState.hand = [...incoming];
+        else incoming.forEach((c) => { if (!onlineState.hand.some((ex) => cardEquals(ex, c))) onlineState.hand.push(c); });
         playDealSequenceSound(incoming.length);
         renderHand(onlineState.hand, onlineState.trumpSuit, onlineState.turnSeat === mySeat, true);
       });
-
       sock.on('cheating_alert', (data) => {
-        elInfo.textContent = data.msg || 'Invalid card!';
-        cheatHintValidCards = data.valid_cards || null;
-        playErrorSound();
-        speakHindi('Kripya sahi card fekiye');
-        renderHand(onlineState.hand, onlineState.trumpSuit, true);
+        elInfo.textContent = data.msg || 'Invalid card!'; cheatHintValidCards = data.valid_cards || null;
+        playErrorSound(); speakHindi('Kripya sahi card fekiye'); renderHand(onlineState.hand, onlineState.trumpSuit, true);
       });
-
       sock.on('card_played', (data) => {
-        const seat = Number(data.seat);
-        const msg = data.msg || '';
-        let rank = '';
-        let suit = '';
+        const seat = Number(data.seat), msg = data.msg || '';
         const idx = msg.lastIndexOf(' played ');
-        if (idx !== -1) {
-          const parts = msg.slice(idx + 8).split(' of ');
-          if (parts.length === 2) {
-            rank = parts[0].trim();
-            suit = parts[1].trim();
-          }
-        }
-        if (!rank || !suit) return;
-
+        if (idx === -1) return;
+        const parts = msg.slice(idx + 8).split(' of ');
+        if (parts.length !== 2) return;
         if (onlineState.trickCards.length === 4) {
           onlineState.tableCards.push(...onlineState.trickCards.map((t) => t.card));
-          onlineState.trickCards = [];
-          onlineState.trickNumber = Math.min(13, onlineState.trickNumber + 1);
+          onlineState.trickCards = []; onlineState.trickNumber = Math.min(13, onlineState.trickNumber + 1);
           renderScoreboard(onlineState.scores, onlineState.trickNumber);
         }
-
-        const playedCard = { rank, suit };
+        const playedCard = { rank: parts[0].trim(), suit: parts[1].trim() };
         if (seat === mySeat) {
           const hIdx = onlineState.hand.findIndex((c) => cardEquals(c, playedCard));
           if (hIdx !== -1) onlineState.hand.splice(hIdx, 1);
-          selectedCard = null;
-          cheatHintValidCards = null;
+          selectedCard = null; cheatHintValidCards = null;
         }
-
         onlineState.trickCards.push({ seat, card: playedCard });
         onlineState.lastTrickWinnerSeat = seat;
-        playCardThrowSound();
-        elInfo.textContent = msg;
+        playCardThrowSound(); elInfo.textContent = msg;
         renderTableCards(onlineState.tableCards, onlineState.trickCards);
         renderHand(onlineState.hand, onlineState.trumpSuit, false);
       });
-
       sock.on('table_cleared', (data) => {
         const team = data && typeof data.team === 'number' ? data.team : 0;
-        const winnerSeat = (onlineState.lastTrickWinnerSeat !== null && onlineState.lastTrickWinnerSeat % 2 === team)
-          ? onlineState.lastTrickWinnerSeat
-          : team;
+        const winnerSeat = (onlineState.lastTrickWinnerSeat !== null && onlineState.lastTrickWinnerSeat % 2 === team) ? onlineState.lastTrickWinnerSeat : team;
         const winnerName = onlineState.playersMap[winnerSeat] || `Team ${team + 1}`;
         elInfo.textContent = `Hand goes to ${winnerName}!`;
         speakHindi(`Hand goes to ${winnerName}`);
         animateCollectPile(winnerSeat, () => {
-          onlineState.tableCards = [];
-          onlineState.trickCards = [];
-          onlineState.trickNumber = Math.min(13, onlineState.trickNumber + 1);
+          onlineState.tableCards = []; onlineState.trickCards = []; onlineState.trickNumber = Math.min(13, onlineState.trickNumber + 1);
           renderScoreboard(onlineState.scores, onlineState.trickNumber);
         });
       });
+      sock.on('spectator_alert', (data) => { if (data && data.msg) { showToast(data.msg); elInfo.textContent = data.msg; } });
+      sock.on('error', (data) => { elBtnJoin.disabled = false; if (data && data.msg) { showToast(data.msg); elInfo.textContent = data.msg; } });
 
-      sock.on('spectator_alert', (data) => {
-        if (data && data.msg) {
-          showToast(data.msg);
-          elInfo.textContent = data.msg;
-        }
+      // WebRTC signaling events
+      sock.on('voice_peer_joined', async (data) => { if (voiceJoined && data && data.sid) await createPeerConnection(data.sid, true); });
+      sock.on('voice_offer', async (data) => {
+        if (!voiceJoined || !data || !data.from_sid || !data.offer) return;
+        const pc = await createPeerConnection(data.from_sid, false);
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sock.emit('voice_answer', { room_code: roomCode, target_sid: data.from_sid, answer });
       });
-
-      sock.on('error', (data) => {
-        elBtnJoin.disabled = false;
-        if (!data || !data.msg) return;
-        showToast(data.msg);
-        elInfo.textContent = data.msg;
-        if (data.msg.toLowerCase().includes('full')) {
-          elModalLogin.classList.add('hidden');
-          openSeatsModal();
-        }
+      sock.on('voice_answer', async (data) => {
+        if (!data || !data.from_sid || !data.answer || !peerConnections[data.from_sid]) return;
+        await peerConnections[data.from_sid].setRemoteDescription(new RTCSessionDescription(data.answer));
+      });
+      sock.on('voice_ice', async (data) => {
+        if (!data || !data.from_sid || !data.candidate || !peerConnections[data.from_sid]) return;
+        try { await peerConnections[data.from_sid].addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
+      });
+      sock.on('voice_peer_left', (data) => {
+        if (!data || !data.sid) return;
+        if (peerConnections[data.sid]) { peerConnections[data.sid].close(); delete peerConnections[data.sid]; }
+        const el = document.getElementById(`audio-${data.sid}`);
+        if (el) el.remove();
       });
     }
 
     elBtnCancelApproval.addEventListener('click', () => {
-      if (socket) {
-        try { socket.disconnect(); } catch (e) {}
-        socket = null;
-      }
-      onlineJoined = false;
-      elModalApproval.classList.add('hidden');
-      elModalLogin.classList.remove('hidden');
-      triggerRoomSense();
+      leaveVoiceChat();
+      if (socket) { try { socket.disconnect(); } catch (e) {} socket = null; }
+      onlineJoined = false; elModalApproval.classList.add('hidden'); elModalLogin.classList.remove('hidden'); triggerRoomSense();
     });
 
-    /* =====================================================================
-       LIVE HOST ADMISSION BANNER (One-Tap Admit / Deny during gameplay!)
-       ===================================================================== */
     function renderHostAdmitBanner() {
       const canApprove = (gameMode === 'bots') || onlineState.isHost;
-      if (!canApprove || pendingRequests.length === 0) {
-        elHostAdmitBanner.classList.add('hidden');
-        return;
-      }
-      const nextReq = pendingRequests[0];
-      elHostAdmitText.textContent = `🔔 ${nextReq.name} wants to join room ${roomCode}`;
+      if (!canApprove || pendingRequests.length === 0) { elHostAdmitBanner.classList.add('hidden'); return; }
+      elHostAdmitText.textContent = `🔔 ${pendingRequests[0].name} wants to join room ${roomCode}`;
       elHostAdmitBanner.classList.remove('hidden');
     }
 
     function respondToAdmission(reqId, approve) {
       if (!reqId) return;
       if (gameMode === 'online' && socket && socket.connected) {
-        socket.emit('respond_join_request', {
-          room_code: roomCode,
-          req_sid: reqId,
-          approve
-        });
+        socket.emit('respond_join_request', { room_code: roomCode, req_sid: reqId, approve });
         pendingRequests = pendingRequests.filter((r) => r.id !== reqId);
-        updateRequestBadge();
-        renderHostAdmitBanner();
+        updateRequestBadge(); renderHostAdmitBanner();
         if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
       } else {
         if (approve) handleApproveLocalRequest(reqId);
-        else {
-          pendingRequests = pendingRequests.filter((r) => r.id !== reqId);
-          updateRequestBadge();
-          renderHostAdmitBanner();
-          if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
-        }
+        else { pendingRequests = pendingRequests.filter((r) => r.id !== reqId); updateRequestBadge(); renderHostAdmitBanner(); if (!elModalSeats.classList.contains('hidden')) renderSeatsModal(); }
       }
     }
-
-    elBtnBannerAdmit.addEventListener('click', () => {
-      if (pendingRequests[0]) respondToAdmission(pendingRequests[0].id, true);
-    });
-    elBtnBannerDeny.addEventListener('click', () => {
-      if (pendingRequests[0]) respondToAdmission(pendingRequests[0].id, false);
-    });
+    elBtnBannerAdmit.addEventListener('click', () => { if (pendingRequests[0]) respondToAdmission(pendingRequests[0].id, true); });
+    elBtnBannerDeny.addEventListener('click', () => { if (pendingRequests[0]) respondToAdmission(pendingRequests[0].id, false); });
 
     /* =====================================================================
-       LOCAL OFFLINE SOLO ENGINE (Exact server.py Rules Mirror)
+       LOCAL OFFLINE SOLO ENGINE
        ===================================================================== */
-    function clearLocalTimers() {
-      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
-      if (trickEvalTimer) { clearTimeout(trickEvalTimer); trickEvalTimer = null; }
-      if (roundEndTimer) { clearTimeout(roundEndTimer); roundEndTimer = null; }
-      if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
-    }
+    function clearLocalTimers() { [botTimer, trickEvalTimer, roundEndTimer, nextRoundTimer].forEach((t) => t && clearTimeout(t)); botTimer = trickEvalTimer = roundEndTimer = nextRoundTimer = null; }
 
     function startLocalRoomAsHost() {
-      clearLocalTimers();
-      elModalLogin.classList.add('hidden');
-      elModalRound.classList.add('hidden');
-      pendingRequests = [];
-      waitlistQueue = [];
-      mySeat = 0;
-
+      clearLocalTimers(); elModalLogin.classList.add('hidden'); elModalRound.classList.add('hidden');
+      pendingRequests = []; waitlistQueue = []; mySeat = 0;
       localRoom = {
         seats: {
-          0: { id: 'human_0', is_bot: false, name: playerName },
-          1: { id: null, is_bot: true, name: 'Waiting...' },
-          2: { id: null, is_bot: true, name: 'Waiting...' },
-          3: { id: null, is_bot: true, name: 'Waiting...' }
+          0: { id: 'human_0', is_bot: false, name: playerName, city: playerCity },
+          1: { id: null, is_bot: true, name: 'Waiting...', city: '' },
+          2: { id: null, is_bot: true, name: 'Waiting...', city: '' },
+          3: { id: null, is_bot: true, name: 'Waiting...', city: '' }
         },
-        game_state: 'waiting',
-        dealer_seat: 0,
-        turn_idx: 1,
-        hands: { 0: [], 1: [], 2: [], 3: [] },
-        deck: [],
-        trick_number: 1,
-        trick: [],
-        table_cards: [],
-        captured_cards: { 0: [], 1: [] },
-        previous_winner_seat: null,
-        lead_suit: null,
-        trump_suit: null,
-        phase: 1,
-        pending_phase_2: false,
+        game_state: 'waiting', dealer_seat: 0, turn_idx: 1, hands: { 0: [], 1: [], 2: [], 3: [] },
+        deck: [], trick_number: 1, trick: [], table_cards: [], captured_cards: { 0: [], 1: [] },
+        previous_winner_seat: null, lead_suit: null, trump_suit: null, phase: 1, pending_phase_2: false,
         match_stats: { games_played: 0, draws: 0, kots: { 0: 0, 1: 0 } }
       };
-
-      renderWaitingRoom(getPlayersMapLocal());
-      elModalWaiting.classList.remove('hidden');
+      renderWaitingRoom(getPlayersMapLocal()); elModalWaiting.classList.remove('hidden');
     }
 
-    function getPlayersMapLocal() {
-      const m = {};
-      if (!localRoom) return m;
-      for (let s = 0; s < 4; s++) m[s] = localRoom.seats[s].name;
-      return m;
-    }
-
+    function getPlayersMapLocal() { const m = {}; if (!localRoom) return m; for (let s = 0; s < 4; s++) m[s] = localRoom.seats[s].name; return m; }
+    function getCitiesMapLocal() { const m = {}; if (!localRoom) return m; for (let s = 0; s < 4; s++) if (localRoom.seats[s].city) m[s] = localRoom.seats[s].city; return m; }
     function getLocalScorePayload() {
       const r = localRoom;
-      return {
-        games_played: r.match_stats.games_played,
-        draws: r.match_stats.draws,
-        t0_name: `${r.seats[0].name} & ${r.seats[2].name}`,
-        t1_name: `${r.seats[1].name} & ${r.seats[3].name}`,
-        t0_tricks: Math.floor(r.captured_cards[0].length / 4),
-        t1_tricks: Math.floor(r.captured_cards[1].length / 4),
-        t0_coats: r.match_stats.kots[0],
-        t1_coats: r.match_stats.kots[1]
-      };
+      return { games_played: r.match_stats.games_played, draws: r.match_stats.draws, t0_name: `${r.seats[0].name} & ${r.seats[2].name}`, t1_name: `${r.seats[1].name} & ${r.seats[3].name}`, t0_tricks: Math.floor(r.captured_cards[0].length / 4), t1_tricks: Math.floor(r.captured_cards[1].length / 4), t0_coats: r.match_stats.kots[0], t1_coats: r.match_stats.kots[1] };
     }
 
     function startLocalGameFromWaiting() {
@@ -2276,577 +1644,238 @@
       if (botsNeeded > 0) {
         const picked = getUniqueBotNames(existingNames, botsNeeded);
         let idx = 0;
-        for (let s = 0; s < 4; s++) {
-          if (localRoom.seats[s].name === 'Waiting...') {
-            localRoom.seats[s] = { id: `bot_${s}`, is_bot: true, name: picked[idx++] };
-          }
-        }
+        for (let s = 0; s < 4; s++) if (localRoom.seats[s].name === 'Waiting...') localRoom.seats[s] = { id: `bot_${s}`, is_bot: true, name: picked[idx++], city: '' };
       }
-      elModalWaiting.classList.add('hidden');
-      startLocalMindiRound();
+      elModalWaiting.classList.add('hidden'); startLocalMindiRound();
     }
 
     function startLocalMindiRound() {
-      clearLocalTimers();
-      elModalRound.classList.add('hidden');
+      clearLocalTimers(); elModalRound.classList.add('hidden');
       const r = localRoom;
-      r.game_state = 'playing';
-      r.deck = generateShuffledDeck();
-      r.turn_idx = (r.dealer_seat + 1) % 4;
-      r.hands = { 0: [], 1: [], 2: [], 3: [] };
-      r.trick_number = 1;
-      r.trick = [];
-      r.table_cards = [];
-      r.captured_cards = { 0: [], 1: [] };
-      r.previous_winner_seat = null;
-      r.lead_suit = null;
-      r.trump_suit = null;
-      r.phase = 1;
-      r.pending_phase_2 = false;
-
-      selectedCard = null;
-      cheatHintValidCards = null;
-      lastRenderedTrickCount = 0;
-      lastRenderedTrickFirstKey = '';
-      elPileLayer.innerHTML = '';
-      elPileLayer.dataset.key = '';
-      elTrickLayer.innerHTML = '';
-      elPileBadge.classList.add('hidden');
-
+      r.game_state = 'playing'; r.deck = generateShuffledDeck(); r.turn_idx = (r.dealer_seat + 1) % 4; r.hands = { 0: [], 1: [], 2: [], 3: [] };
+      r.trick_number = 1; r.trick = []; r.table_cards = []; r.captured_cards = { 0: [], 1: [] }; r.previous_winner_seat = null; r.lead_suit = null; r.trump_suit = null; r.phase = 1; r.pending_phase_2 = false;
+      selectedCard = null; cheatHintValidCards = null; lastRenderedTrickCount = 0; lastRenderedTrickFirstKey = '';
+      elPileLayer.innerHTML = ''; elPileLayer.dataset.key = ''; elTrickLayer.innerHTML = ''; elPileBadge.classList.add('hidden');
       const dealerName = r.seats[r.dealer_seat]?.name || 'Dealer';
       const roundKey = `local-${r.match_stats.games_played + 1}-d${r.dealer_seat}`;
       elInfo.textContent = `Chaliye ${dealerName}, card batiye!`;
-      if (lastAnnouncedRoundKey !== roundKey) {
-        lastAnnouncedRoundKey = roundKey;
-        speakHindi(`Chaliye ${dealerName}, card batiye`);
-      }
-
-      for (let s = 0; s < 4; s++) {
-        r.hands[s] = r.deck.splice(r.deck.length - 5, 5);
-      }
-
-      playDealSequenceSound(5);
-      renderFullLocalUI(true);
-      promptLocalTurn();
+      if (lastAnnouncedRoundKey !== roundKey) { lastAnnouncedRoundKey = roundKey; speakHindi(`Chaliye ${dealerName}, card batiye`); }
+      for (let s = 0; s < 4; s++) r.hands[s] = r.deck.splice(r.deck.length - 5, 5);
+      playDealSequenceSound(5); renderFullLocalUI(true); promptLocalTurn();
     }
 
     function renderFullLocalUI(animateDeal = false) {
       if (!localRoom) return;
       const r = localRoom;
-      renderTrump(r.trump_suit);
-      renderScoreboard(getLocalScorePayload(), r.trick_number);
-      renderSeats(getPlayersMapLocal(), r.turn_idx, r.dealer_seat);
+      renderTrump(r.trump_suit); renderScoreboard(getLocalScorePayload(), r.trick_number);
+      renderSeats(getPlayersMapLocal(), r.turn_idx, r.dealer_seat, getCitiesMapLocal());
       renderTableCards(r.table_cards, r.trick);
       renderHand(r.hands[mySeat] || [], r.trump_suit, r.turn_idx === mySeat && r.game_state === 'playing', animateDeal);
       if (!elModalSeats.classList.contains('hidden')) renderSeatsModal();
-      updateRequestBadge();
-      renderHostAdmitBanner();
+      updateRequestBadge(); renderHostAdmitBanner();
     }
 
     function promptLocalTurn() {
       if (!localRoom || localRoom.game_state !== 'playing') return;
       const r = localRoom;
-      renderSeats(getPlayersMapLocal(), r.turn_idx, r.dealer_seat);
+      renderSeats(getPlayersMapLocal(), r.turn_idx, r.dealer_seat, getCitiesMapLocal());
       renderHand(r.hands[mySeat] || [], r.trump_suit, r.turn_idx === mySeat);
-
-      if (r.seats[r.turn_idx].is_bot) {
-        if (botTimer) clearTimeout(botTimer);
-        botTimer = setTimeout(botPlayLocal, 950);
-      }
+      if (r.seats[r.turn_idx].is_bot) botTimer = setTimeout(botPlayLocal, 950);
     }
 
     function botPlayLocal() {
       botTimer = null;
       if (!localRoom || localRoom.game_state !== 'playing') return;
-      const r = localRoom;
-      const seat = r.turn_idx;
-      if (!r.seats[seat].is_bot) return;
-      const hand = r.hands[seat];
-      if (!hand || hand.length === 0) return;
-
-      let valid = hand;
-      if (r.lead_suit !== null) {
-        const following = hand.filter((c) => c.suit === r.lead_suit);
-        if (following.length > 0) valid = following;
-      }
-      const chosen = valid[Math.floor(Math.random() * valid.length)];
-      processLocalPlayedCard(seat, chosen);
+      const r = localRoom, seat = r.turn_idx;
+      if (!r.seats[seat].is_bot || !r.hands[seat].length) return;
+      let valid = r.hands[seat];
+      if (r.lead_suit !== null) { const following = valid.filter((c) => c.suit === r.lead_suit); if (following.length) valid = following; }
+      processLocalPlayedCard(seat, valid[Math.floor(Math.random() * valid.length)]);
     }
 
     function processLocalPlayedCard(seat, playedCard) {
       const r = localRoom;
-      if (!r || r.game_state !== 'playing') return;
-
       const idx = r.hands[seat].findIndex((c) => cardEquals(c, playedCard));
       if (idx === -1) return;
-
-      r.hands[seat].splice(idx, 1);
-      r.trick.push({ seat, card: playedCard });
-
-      if (seat === mySeat) {
-        selectedCard = null;
-        cheatHintValidCards = null;
-      }
-
+      r.hands[seat].splice(idx, 1); r.trick.push({ seat, card: playedCard });
+      if (seat === mySeat) { selectedCard = null; cheatHintValidCards = null; }
       playCardThrowSound();
-
-      if (r.lead_suit === null) {
-        r.lead_suit = playedCard.suit;
-      } else if (playedCard.suit !== r.lead_suit && r.trump_suit === null) {
-        r.trump_suit = playedCard.suit;
-        r.pending_phase_2 = true;
-        renderTrump(r.trump_suit);
-        showToast(`Trump revealed: ${r.trump_suit} ${SUIT_SYMBOLS[r.trump_suit]}`);
-      }
-
+      if (r.lead_suit === null) r.lead_suit = playedCard.suit;
+      else if (playedCard.suit !== r.lead_suit && r.trump_suit === null) { r.trump_suit = playedCard.suit; r.pending_phase_2 = true; renderTrump(r.trump_suit); }
       elInfo.textContent = `${r.seats[seat].name} played ${playedCard.rank} of ${playedCard.suit}`;
-      renderTableCards(r.table_cards, r.trick);
-      renderHand(r.hands[mySeat] || [], r.trump_suit, false);
-
-      if (r.trick.length === 4) {
-        trickEvalTimer = setTimeout(evaluateLocalTrick, 1250);
-      } else {
-        r.turn_idx = (r.turn_idx + 1) % 4;
-        promptLocalTurn();
-      }
+      renderTableCards(r.table_cards, r.trick); renderHand(r.hands[mySeat] || [], r.trump_suit, false);
+      if (r.trick.length === 4) trickEvalTimer = setTimeout(evaluateLocalTrick, 1250);
+      else { r.turn_idx = (r.turn_idx + 1) % 4; promptLocalTurn(); }
     }
 
     function evaluateLocalTrick() {
       trickEvalTimer = null;
       const r = localRoom;
       if (!r || r.trick.length !== 4) return;
-
       const trick = r.trick;
       let winning = trick[0];
       for (let i = 1; i < trick.length; i++) {
-        const item = trick[i];
-        const cSuit = item.card.suit;
-        const cVal = RANK_VALUES[item.card.rank];
-        const wSuit = winning.card.suit;
-        const wVal = RANK_VALUES[winning.card.rank];
-
-        if (
-          (cSuit === r.trump_suit && wSuit !== r.trump_suit) ||
-          (cSuit === r.trump_suit && wSuit === r.trump_suit && cVal > wVal) ||
-          (cSuit === r.lead_suit && wSuit === r.lead_suit && cVal > wVal)
-        ) {
-          winning = item;
-        }
+        const item = trick[i], cSuit = item.card.suit, cVal = RANK_VALUES[item.card.rank], wSuit = winning.card.suit, wVal = RANK_VALUES[winning.card.rank];
+        if ((cSuit === r.trump_suit && wSuit !== r.trump_suit) || (cSuit === r.trump_suit && wSuit === r.trump_suit && cVal > wVal) || (cSuit === r.lead_suit && wSuit === r.lead_suit && cVal > wVal)) winning = item;
       }
-
-      const winnerSeat = winning.seat;
-      const winnerTeam = winnerSeat % 2;
-      const winnerName = r.seats[winnerSeat].name;
-
-      r.table_cards.push(...trick.map((item) => item.card));
-      r.trick = [];
-      r.lead_suit = null;
-
+      const winnerSeat = winning.seat, winnerTeam = winnerSeat % 2, winnerName = r.seats[winnerSeat].name;
+      r.table_cards.push(...trick.map((item) => item.card)); r.trick = []; r.lead_suit = null;
       const shouldCapture = (winnerSeat === r.previous_winner_seat) || (r.trick_number === 13);
-
       const finishAfterTrick = () => {
         r.trick_number += 1;
-
         if (r.pending_phase_2) {
-          r.phase = 2;
-          r.pending_phase_2 = false;
-          for (let s = 0; s < 4; s++) {
-            const extra = r.deck.splice(r.deck.length - 8, 8);
-            r.hands[s].push(...extra);
-          }
-          playDealSequenceSound(8);
-          showToast('Phase 2: 8 more cards dealt!');
-          renderHand(r.hands[mySeat] || [], r.trump_suit, false, true);
+          r.phase = 2; r.pending_phase_2 = false;
+          for (let s = 0; s < 4; s++) r.hands[s].push(...r.deck.splice(r.deck.length - 8, 8));
+          playDealSequenceSound(8); renderHand(r.hands[mySeat] || [], r.trump_suit, false, true);
         }
-
         renderScoreboard(getLocalScorePayload(), r.trick_number);
-
-        if (r.trick_number > 13) {
-          roundEndTimer = setTimeout(evaluateLocalRoundEnd, 1000);
-        } else {
-          r.turn_idx = winnerSeat;
-          promptLocalTurn();
-        }
+        if (r.trick_number > 13) roundEndTimer = setTimeout(evaluateLocalRoundEnd, 1000);
+        else { r.turn_idx = winnerSeat; promptLocalTurn(); }
       };
-
       if (shouldCapture) {
-        r.captured_cards[winnerTeam].push(...r.table_cards);
-        r.table_cards = [];
-        r.previous_winner_seat = null;
-        elInfo.textContent = `Hand goes to ${winnerName}!`;
-        speakHindi(`Hand goes to ${winnerName}`);
-        renderScoreboard(getLocalScorePayload(), r.trick_number);
-        animateCollectPile(winnerSeat, finishAfterTrick);
+        r.captured_cards[winnerTeam].push(...r.table_cards); r.table_cards = []; r.previous_winner_seat = null;
+        elInfo.textContent = `Hand goes to ${winnerName}!`; speakHindi(`Hand goes to ${winnerName}`);
+        renderScoreboard(getLocalScorePayload(), r.trick_number); animateCollectPile(winnerSeat, finishAfterTrick);
       } else {
-        r.previous_winner_seat = winnerSeat;
-        elInfo.textContent = `${winnerName} leads next (win 2 in a row to capture)`;
-        renderTableCards(r.table_cards, r.trick);
-        finishAfterTrick();
+        r.previous_winner_seat = winnerSeat; elInfo.textContent = `${winnerName} leads next (win 2 in a row to capture)`;
+        renderTableCards(r.table_cards, r.trick); finishAfterTrick();
       }
     }
 
     function evaluateLocalRoundEnd() {
       roundEndTimer = null;
       const r = localRoom;
-      if (!r) return;
-
       const tens = { 0: 0, 1: 0 };
-      for (const team of [0, 1]) {
-        for (const c of r.captured_cards[team]) {
-          if (c.rank === '10') tens[team] += 1;
-        }
-      }
-
-      const t0Hands = Math.floor(r.captured_cards[0].length / 4);
-      const t1Hands = Math.floor(r.captured_cards[1].length / 4);
-      const dTeam = r.dealer_seat % 2;
-      const ndTeam = dTeam === 0 ? 1 : 0;
-      let nextDealerTeam = dTeam;
-      let coatTeam = null;
-      let isDraw = false;
-
-      if (tens[dTeam] === 4) {
-        r.match_stats.kots[dTeam] += 1;
-        coatTeam = dTeam;
-        nextDealerTeam = ndTeam;
-      } else if (tens[ndTeam] === 4) {
-        r.match_stats.kots[ndTeam] += 1;
-        coatTeam = ndTeam;
-        nextDealerTeam = dTeam;
-      } else if (tens[dTeam] === 1) {
-        nextDealerTeam = dTeam;
-      } else if (tens[ndTeam] === 1) {
-        nextDealerTeam = ndTeam;
-      } else if (tens[0] === 2 && tens[1] === 2) {
-        r.match_stats.draws += 1;
-        isDraw = true;
-        const dHands = dTeam === 0 ? t0Hands : t1Hands;
-        const ndHands = dTeam === 0 ? t1Hands : t0Hands;
-        nextDealerTeam = dHands < ndHands ? dTeam : ndTeam;
-      }
-
+      for (const team of [0, 1]) for (const c of r.captured_cards[team]) if (c.rank === '10') tens[team] += 1;
+      const t0Hands = Math.floor(r.captured_cards[0].length / 4), t1Hands = Math.floor(r.captured_cards[1].length / 4);
+      const dTeam = r.dealer_seat % 2, ndTeam = dTeam === 0 ? 1 : 0;
+      let nextDealerTeam = dTeam, coatTeam = null, isDraw = false;
+      if (tens[dTeam] === 4) { r.match_stats.kots[dTeam] += 1; coatTeam = dTeam; nextDealerTeam = ndTeam; }
+      else if (tens[ndTeam] === 4) { r.match_stats.kots[ndTeam] += 1; coatTeam = ndTeam; nextDealerTeam = dTeam; }
+      else if (tens[dTeam] === 1) nextDealerTeam = dTeam;
+      else if (tens[ndTeam] === 1) nextDealerTeam = ndTeam;
+      else if (tens[0] === 2 && tens[1] === 2) { r.match_stats.draws += 1; isDraw = true; nextDealerTeam = (dTeam === 0 ? t0Hands : t1Hands) < (dTeam === 0 ? t1Hands : t0Hands) ? dTeam : ndTeam; }
       r.match_stats.games_played += 1;
       const scores = getLocalScorePayload();
       renderScoreboard(scores, 13);
-
-      const t0Label = scores.t0_name;
-      const t1Label = scores.t1_name;
-
-      const speechSummary = `Ye game khatam hua aur hath ka result ye hai: ${t0Label} ko ${tens[0]} dahle aur ${t0Hands} haath, ${t1Label} ko ${tens[1]} dahle aur ${t1Hands} haath`;
-      speakHindi(speechSummary);
-
-      let headline = isDraw ? 'Game Draw (2-2 Tens)!' : 'Round Complete!';
-      if (coatTeam !== null) {
-        const coatName = coatTeam === 0 ? t0Label : t1Label;
-        headline = `Cote Peace! (${coatName})`;
-        playCoatPeaceSound();
-        speakHindi(`Ye coatpeace ho gaya ${coatName} ke team ka`, { queue: true });
-      }
-
+      speakHindi(`Ye game khatam hua aur hath ka result ye hai: ${scores.t0_name} ko ${tens[0]} dahle aur ${t0Hands} haath, ${scores.t1_name} ko ${tens[1]} dahle aur ${t1Hands} haath`);
+      if (coatTeam !== null) { playCoatPeaceSound(); speakHindi(`Ye coatpeace ho gaya ${coatTeam === 0 ? scores.t0_name : scores.t1_name} ke team ka`, { queue: true }); }
       elRoundEmoji.textContent = coatTeam !== null ? '🎉' : (isDraw ? '🤝' : '🏆');
-      elRoundTitle.textContent = headline;
-      elRoundBody.innerHTML = `
-        <div class="p-2.5 rounded-xl bg-black/35 border border-white/10 text-left text-xs space-y-1">
-          <div class="flex justify-between"><span class="font-bold text-amber-200 truncate pr-2">${escapeHtml(t0Label)}</span><span class="font-extrabold">${tens[0]} Tens • ${t0Hands} hands</span></div>
-          <div class="flex justify-between"><span class="font-bold text-amber-200 truncate pr-2">${escapeHtml(t1Label)}</span><span class="font-extrabold">${tens[1]} Tens • ${t1Hands} hands</span></div>
-        </div>
-        <div class="text-xs text-slate-300">Match progress: <b>${r.match_stats.games_played}/10</b> • Draws: <b>${r.match_stats.draws}</b></div>
-      `;
-
+      elRoundTitle.textContent = coatTeam !== null ? 'Cote Peace!' : (isDraw ? 'Game Draw!' : 'Round Complete!');
+      elRoundBody.innerHTML = `<div class="p-2.5 rounded-xl bg-black/35 border border-white/10 text-left text-xs space-y-1"><div class="flex justify-between"><span>${escapeHtml(scores.t0_name)}</span><b>${tens[0]} Tens • ${t0Hands} hands</b></div><div class="flex justify-between"><span>${escapeHtml(scores.t1_name)}</span><b>${tens[1]} Tens • ${t1Hands} hands</b></div></div>`;
       elModalRound.classList.remove('hidden');
-
-      if (r.match_stats.games_played >= 10) {
-        r.game_state = 'waiting';
-        elRoundTitle.textContent = 'MATCH OVER! (10/10)';
-        elBtnRoundAction.classList.remove('hidden');
-        elRoundAuto.classList.add('hidden');
-        return;
-      }
-
-      elBtnRoundAction.classList.add('hidden');
-      elRoundAuto.classList.remove('hidden');
-
-      if (nextDealerTeam === dTeam) {
-        r.dealer_seat = (r.dealer_seat + 2) % 4;
-      } else {
-        r.dealer_seat = (r.dealer_seat + 1) % 4;
-      }
-
-      nextRoundTimer = setTimeout(() => {
-        elModalRound.classList.add('hidden');
-        startLocalMindiRound();
-      }, 4800);
+      if (r.match_stats.games_played >= 10) { r.game_state = 'waiting'; elRoundTitle.textContent = 'MATCH OVER! (10/10)'; elBtnRoundAction.classList.remove('hidden'); elRoundAuto.classList.add('hidden'); return; }
+      r.dealer_seat = nextDealerTeam === dTeam ? (r.dealer_seat + 2) % 4 : (r.dealer_seat + 1) % 4;
+      nextRoundTimer = setTimeout(() => { elModalRound.classList.add('hidden'); startLocalMindiRound(); }, 4800);
     }
 
-    elBtnRoundAction.addEventListener('click', () => {
-      elModalRound.classList.add('hidden');
-      startLocalRoomAsHost();
-    });
+    elBtnRoundAction.addEventListener('click', () => { elModalRound.classList.add('hidden'); startLocalRoomAsHost(); });
 
-    /* =====================================================================
-       PLAY CARD BUTTON
-       ===================================================================== */
     elBtnPlay.addEventListener('click', () => {
       unlockAudioOnGesture();
       if (!selectedCard) return;
-
       if (gameMode === 'bots') {
-        if (!localRoom || localRoom.game_state !== 'playing') return;
-        if (localRoom.turn_idx !== mySeat) return;
-
-        const lead = localRoom.lead_suit;
-        const myHand = localRoom.hands[mySeat];
-        if (lead !== null && selectedCard.suit !== lead) {
-          const hasLead = myHand.some((c) => c.suit === lead);
-          if (hasLead) {
-            cheatHintValidCards = myHand.filter((c) => c.suit === lead);
-            elInfo.textContent = `Cheating! You must play a ${lead} card.`;
-            playErrorSound();
-            speakHindi('Kripya sahi card fekiye');
-            renderHand(myHand, localRoom.trump_suit, true);
-            return;
-          }
+        if (!localRoom || localRoom.game_state !== 'playing' || localRoom.turn_idx !== mySeat) return;
+        const lead = localRoom.lead_suit, myHand = localRoom.hands[mySeat];
+        if (lead !== null && selectedCard.suit !== lead && myHand.some((c) => c.suit === lead)) {
+          cheatHintValidCards = myHand.filter((c) => c.suit === lead);
+          elInfo.textContent = `Cheating! You must play a ${lead} card.`;
+          playErrorSound(); speakHindi('Kripya sahi card fekiye'); renderHand(myHand, localRoom.trump_suit, true); return;
         }
         processLocalPlayedCard(mySeat, selectedCard);
       } else if (socket && socket.connected) {
-        socket.emit('play_card', {
-          room_code: roomCode,
-          card: { rank: selectedCard.rank, suit: selectedCard.suit }
-        });
+        socket.emit('play_card', { room_code: roomCode, card: { rank: selectedCard.rank, suit: selectedCard.suit } });
       }
     });
 
-    /* =====================================================================
-       WAITING ROOM & SEATS / ADMISSION MODAL
-       ===================================================================== */
     function renderWaitingRoom(playersMap) {
       elWaitingRoomCode.textContent = roomCode;
       elWaitingAdmitBox.classList.toggle('hidden', gameMode === 'online' && !onlineState.isHost);
       elBtnStartGame.classList.toggle('hidden', gameMode === 'online' && !onlineState.isHost);
-
       elWaitingList.innerHTML = '';
       for (let s = 0; s < 4; s++) {
         const name = playersMap[s] || 'Waiting...';
-        const teamLabel = s % 2 === 0 ? 'Team 1' : 'Team 2';
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs';
-        row.innerHTML = `
-          <span class="font-bold text-slate-300">Seat ${s + 1} (${teamLabel})</span>
-          <span class="font-extrabold ${name === 'Waiting...' ? 'text-slate-400 italic' : 'text-emerald-300'}">${escapeHtml(name)}</span>
-        `;
+        row.innerHTML = `<span class="font-bold text-slate-300">Seat ${s + 1} (${s % 2 === 0 ? 'Team 1' : 'Team 2'})</span><span class="font-extrabold ${name === 'Waiting...' ? 'text-slate-400 italic' : 'text-emerald-300'}">${escapeHtml(name)}</span>`;
         elWaitingList.appendChild(row);
       }
     }
 
     elBtnStartGame.addEventListener('click', () => {
       unlockAudioOnGesture();
-      if (gameMode === 'bots') {
-        startLocalGameFromWaiting();
-      } else if (socket && socket.connected) {
-        socket.emit('start_game', { room_code: roomCode });
-        elModalWaiting.classList.add('hidden');
-      }
+      if (gameMode === 'bots') startLocalGameFromWaiting();
+      else if (socket && socket.connected) { socket.emit('start_game', { room_code: roomCode }); elModalWaiting.classList.add('hidden'); }
     });
 
-    function updateRequestBadge() {
-      const total = pendingRequests.length;
-      if (total > 0) {
-        elReqBadge.textContent = String(total);
-        elReqBadge.classList.remove('hidden');
-      } else {
-        elReqBadge.classList.add('hidden');
-      }
-    }
-
-    function openSeatsModal() {
-      renderSeatsModal();
-      elModalSeats.classList.remove('hidden');
-    }
+    function updateRequestBadge() { elReqBadge.textContent = String(pendingRequests.length); elReqBadge.classList.toggle('hidden', pendingRequests.length === 0); }
+    function openSeatsModal() { renderSeatsModal(); elModalSeats.classList.remove('hidden'); }
 
     function renderSeatsModal() {
       elSeatsModalList.innerHTML = '';
       let humanCount = 0;
-
       const showHostControls = (gameMode === 'bots') || onlineState.isHost;
       elSeatsAdmitControl.classList.toggle('hidden', !showHostControls);
-
-      if (gameMode === 'bots' && localRoom) {
-        for (let s = 0; s < 4; s++) {
-          const p = localRoom.seats[s];
-          const isHuman = !p.is_bot;
-          if (isHuman) humanCount++;
-          const team = s % 2 === 0 ? 'Team 1' : 'Team 2';
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs';
-          row.innerHTML = `
-            <div class="min-w-0">
-              <div class="font-extrabold truncate ${s === mySeat ? 'text-amber-300' : 'text-white'}">
-                ${isHuman ? '👤' : '🤖'} ${escapeHtml(p.name)}${s === mySeat ? ' (You)' : ''}
-              </div>
-              <div class="text-[10px] text-slate-400">Seat ${s + 1} • ${team}${localRoom.turn_idx === s ? ' • TURN' : ''}</div>
-            </div>
-            ${!isHuman ? `<button data-seat="${s}" class="btn-take-seat px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">Take Seat</button>` : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Human</span>`}
-          `;
-          elSeatsModalList.appendChild(row);
-        }
-
-        elSeatsModalList.querySelectorAll('.btn-take-seat').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const seat = Number(btn.dataset.seat);
-            const friendName = elInpGuestName.value.trim() || `Friend ${Math.floor(Math.random() * 90 + 10)}`;
-            localRoom.seats[seat] = { id: `human_${seat}_${Date.now()}`, is_bot: false, name: friendName };
-            showToast(`${friendName} replaced bot in Seat ${seat + 1}!`);
-            renderFullLocalUI(false);
-          });
-        });
-
-        elSeatsStatusBanner.textContent = `Offline Solo: ${humanCount}/4 seats human. Use Online Friends to invite via link.`;
-        elFullRoomBox.classList.toggle('hidden', humanCount < 4);
-        elBtnRetryOnlineJoin.classList.add('hidden');
-      } else {
-        for (let s = 0; s < 4; s++) {
-          const name = onlineState.playersMap[s] || 'Waiting...';
-          const isEmpty = name === 'Waiting...';
-          const isBot = !isEmpty && Boolean(onlineState.botsMap[s]);
-          if (!isBot && !isEmpty) humanCount++;
-          const team = s % 2 === 0 ? 'Team 1' : 'Team 2';
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs';
-          row.innerHTML = `
-            <div class="min-w-0">
-              <div class="font-extrabold truncate ${s === mySeat ? 'text-amber-300' : 'text-white'}">
-                ${isBot ? '🤖' : (isEmpty ? '⏳' : '👤')} ${escapeHtml(name)}${s === mySeat ? ' (You)' : ''}
-              </div>
-              <div class="text-[10px] text-slate-400">Seat ${s + 1} • ${team}</div>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${isBot || isEmpty ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'} font-bold">
-              ${isBot ? 'Bot (Open)' : (isEmpty ? 'Open' : 'Human')}
-            </span>
-          `;
-          elSeatsModalList.appendChild(row);
-        }
-
-        const modeTxt = onlineState.admitMode === 'ask_host' ? 'Host approves newcomers' : 'Friends auto-replace bots';
-        elSeatsStatusBanner.textContent = `Room ${roomCode}: ${humanCount}/4 Humans • ${modeTxt}.`;
-        elFullRoomBox.classList.toggle('hidden', humanCount < 4);
-        elBtnRetryOnlineJoin.classList.toggle('hidden', humanCount < 4);
+      for (let s = 0; s < 4; s++) {
+        const name = gameMode === 'bots' && localRoom ? localRoom.seats[s].name : (onlineState.playersMap[s] || 'Waiting...');
+        const isBot = gameMode === 'bots' && localRoom ? localRoom.seats[s].is_bot : (!name || name === 'Waiting...' ? false : Boolean(onlineState.botsMap[s]));
+        const city = gameMode === 'bots' && localRoom ? localRoom.seats[s].city : onlineState.citiesMap[s];
+        if (!isBot && name !== 'Waiting...') humanCount++;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs';
+        row.innerHTML = `<div><div class="font-extrabold ${s === mySeat ? 'text-amber-300' : 'text-white'}">${isBot ? '🤖' : '👤'} ${escapeHtml(name)}${city ? ` • ${escapeHtml(city)}` : ''}${s === mySeat ? ' (You)' : ''}</div><div class="text-[10px] text-slate-400">Seat ${s + 1} • ${s % 2 === 0 ? 'Team 1' : 'Team 2'}</div></div><span class="text-[10px] px-2 py-0.5 rounded-full ${isBot ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'} font-bold">${isBot ? 'Bot' : 'Human'}</span>`;
+        elSeatsModalList.appendChild(row);
       }
-
-      // Pending requests UI
+      elSeatsStatusBanner.textContent = `Room ${roomCode}: ${humanCount}/4 Humans`;
+      elFullRoomBox.classList.toggle('hidden', humanCount < 4);
+      elBtnRetryOnlineJoin.classList.toggle('hidden', gameMode !== 'online' || humanCount < 4);
       if (pendingRequests.length > 0 && showHostControls) {
-        elPendingRequestsWrap.classList.remove('hidden');
-        elPendingRequestsList.innerHTML = '';
+        elPendingRequestsWrap.classList.remove('hidden'); elPendingRequestsList.innerHTML = '';
         pendingRequests.forEach((req) => {
           const item = document.createElement('div');
           item.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/40 border border-amber-400/25 text-xs';
-          item.innerHTML = `
-            <span class="font-bold text-white truncate">${escapeHtml(req.name)}</span>
-            <div class="flex gap-1.5">
-              <button data-id="${escapeHtml(req.id)}" class="btn-req-allow px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-[10px]">Admit</button>
-              <button data-id="${escapeHtml(req.id)}" class="btn-req-deny px-2 py-1 rounded bg-rose-700 text-white font-bold text-[10px]">Deny</button>
-            </div>
-          `;
+          item.innerHTML = `<span class="font-bold text-white truncate">${escapeHtml(req.name)}</span><div class="flex gap-1.5"><button data-id="${escapeHtml(req.id)}" class="btn-req-allow px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-[10px]">Admit</button><button data-id="${escapeHtml(req.id)}" class="btn-req-deny px-2 py-1 rounded bg-rose-700 text-white font-bold text-[10px]">Deny</button></div>`;
           elPendingRequestsList.appendChild(item);
         });
-        elPendingRequestsList.querySelectorAll('.btn-req-allow').forEach((b) => {
-          b.addEventListener('click', () => respondToAdmission(b.dataset.id, true));
-        });
-        elPendingRequestsList.querySelectorAll('.btn-req-deny').forEach((b) => {
-          b.addEventListener('click', () => respondToAdmission(b.dataset.id, false));
-        });
-      } else {
-        elPendingRequestsWrap.classList.add('hidden');
-      }
-
-      if (waitlistQueue.length > 0) {
-        elWaitlistWrap.classList.remove('hidden');
-        elWaitlistList.innerHTML = waitlistQueue.map((w, idx) => `<div>#${idx + 1} ${escapeHtml(w.name)}</div>`).join('');
-      } else {
-        elWaitlistWrap.classList.add('hidden');
-      }
+        elPendingRequestsList.querySelectorAll('.btn-req-allow').forEach((b) => b.addEventListener('click', () => respondToAdmission(b.dataset.id, true)));
+        elPendingRequestsList.querySelectorAll('.btn-req-deny').forEach((b) => b.addEventListener('click', () => respondToAdmission(b.dataset.id, false)));
+      } else elPendingRequestsWrap.classList.add('hidden');
+      if (waitlistQueue.length > 0) { elWaitlistWrap.classList.remove('hidden'); elWaitlistList.innerHTML = waitlistQueue.map((w, i) => `<div>#${i + 1} ${escapeHtml(w.name)}</div>`).join(''); }
+      else elWaitlistWrap.classList.add('hidden');
     }
 
     function handleApproveLocalRequest(reqId) {
       const req = pendingRequests.find((r) => r.id === reqId);
-      if (!req) return;
+      if (!req || !localRoom) return;
       pendingRequests = pendingRequests.filter((r) => r.id !== reqId);
-      if (localRoom) {
-        const botSeat = [1, 3, 2, 0].find((s) => localRoom.seats[s].is_bot);
-        if (botSeat !== undefined) {
-          localRoom.seats[botSeat] = { id: req.id, is_bot: false, name: req.name };
-          showToast(`${req.name} joined Seat ${botSeat + 1}!`);
-        } else {
-          waitlistQueue.push({ id: req.id, name: req.name });
-          showToast(`No open seat — ${req.name} moved to waitlist.`);
-        }
-        renderFullLocalUI(false);
-      }
-      updateRequestBadge();
-      renderHostAdmitBanner();
-      renderSeatsModal();
+      const botSeat = [1, 3, 2, 0].find((s) => localRoom.seats[s].is_bot);
+      if (botSeat !== undefined) localRoom.seats[botSeat] = { id: req.id, is_bot: false, name: req.name, city: '' };
+      renderFullLocalUI(false);
     }
 
     elBtnRequestJoin.addEventListener('click', () => {
-      const name = elInpGuestName.value.trim() || playerName;
-      if (gameMode === 'online' && socket && socket.connected) {
-        socket.emit('join_room', { room_code: roomCode, player_name: name });
-        showToast('Join request sent to room!');
-      } else {
-        pendingRequests.push({ id: `req_${Date.now()}`, name });
-        updateRequestBadge();
-        renderHostAdmitBanner();
-        showToast(`Join request sent for ${name}.`);
-        renderSeatsModal();
-      }
+      const name = (elInpGuestName.value.trim() || playerName).slice(0, 20);
+      if (gameMode === 'online' && socket && socket.connected) socket.emit('join_room', { room_code: roomCode, player_name: name, city: playerCity, password: REQUIRED_PASSWORD });
+      else { pendingRequests.push({ id: `req_${Date.now()}`, name }); updateRequestBadge(); renderHostAdmitBanner(); renderSeatsModal(); }
     });
-
     elBtnJoinWaitlist.addEventListener('click', () => {
-      const name = elInpGuestName.value.trim() || playerName;
-      if (gameMode === 'online' && socket && socket.connected) {
-        socket.emit('join_waitlist', { room_code: roomCode, player_name: name });
-        showToast(`Added ${name} to live waitlist! You will auto-join when a seat opens.`);
-      } else {
-        waitlistQueue.push({ id: `wait_${Date.now()}`, name });
-        showToast(`${name} added to waitlist.`);
-        renderSeatsModal();
-      }
+      const name = (elInpGuestName.value.trim() || playerName).slice(0, 20);
+      if (gameMode === 'online' && socket && socket.connected) socket.emit('join_waitlist', { room_code: roomCode, player_name: name });
+      else { waitlistQueue.push({ id: `wait_${Date.now()}`, name }); renderSeatsModal(); }
     });
-
-    elBtnRetryOnlineJoin.addEventListener('click', () => {
-      if (socket && socket.connected) {
-        socket.emit('join_room', { room_code: roomCode, player_name: playerName });
-        showToast('Checking for an open seat...');
-      }
-    });
+    elBtnRetryOnlineJoin.addEventListener('click', () => { if (socket && socket.connected) socket.emit('join_room', { room_code: roomCode, player_name: playerName, city: playerCity, password: REQUIRED_PASSWORD }); });
 
     function leaveSeatToBot() {
-      elModalSeats.classList.add('hidden');
-      elHostAdmitBanner.classList.add('hidden');
+      leaveVoiceChat();
+      elModalSeats.classList.add('hidden'); elHostAdmitBanner.classList.add('hidden');
       if (gameMode === 'bots' && localRoom) {
-        if (waitlistQueue.length > 0) {
-          const next = waitlistQueue.shift();
-          localRoom.seats[mySeat] = { id: next.id, is_bot: false, name: next.name };
-          showToast(`You left. ${next.name} took Seat ${mySeat + 1}!`);
-        } else {
-          const existing = Object.values(localRoom.seats).map((p) => p.name);
-          const botName = getUniqueBotNames(existing, 1)[0];
-          localRoom.seats[mySeat] = { id: `bot_${mySeat}`, is_bot: true, name: botName };
-          showToast(`You left. Bot ${botName} took over!`);
-        }
-        renderFullLocalUI(false);
-        elModalLogin.classList.remove('hidden');
+        const botName = getUniqueBotNames(Object.values(localRoom.seats).map((p) => p.name), 1)[0];
+        localRoom.seats[mySeat] = { id: `bot_${mySeat}`, is_bot: true, name: botName, city: '' };
+        renderFullLocalUI(false); elModalLogin.classList.remove('hidden');
       } else {
-        if (socket) {
-          try { socket.disconnect(); } catch (e) {}
-          socket = null;
-        }
-        onlineJoined = false;
-        onlineState.isHost = false;
-        pendingRequests = [];
-        updateRequestBadge();
-        showToast('Left room. A bot (or waitlisted friend) took your seat.');
-        elModalLogin.classList.remove('hidden');
-        triggerRoomSense();
+        if (socket) { try { socket.disconnect(); } catch (e) {} socket = null; }
+        onlineJoined = false; onlineState.isHost = false; pendingRequests = []; updateRequestBadge();
+        elModalLogin.classList.remove('hidden'); triggerRoomSense();
       }
     }
 
@@ -2855,97 +1884,44 @@
     elBtnLeave.addEventListener('click', leaveSeatToBot);
     elBtnModalLeave.addEventListener('click', leaveSeatToBot);
 
-    /* =====================================================================
-       SHARE INVITE LINK & STANDALONE DOWNLOAD
-       ===================================================================== */
     function openShareModal() {
       const shareUrl = getShareUrl();
       elShareRoomLbl.textContent = roomCode;
-      if (gameMode === 'bots') {
-        elShareNote.innerHTML = '<b class="text-amber-300">Note:</b> You are in <b>Offline Solo</b> mode. To play together with friends on this link, leave and join in <b>🌐 Online Friends</b> mode!';
-      } else if (shareUrl) {
-        elShareNote.textContent = 'Send this link on WhatsApp — friends enter their name and join THIS exact active room (replacing a bot)!';
-      } else {
-        elShareNote.innerHTML = 'You are inside a preview sandbox. Tap <b>Download index.html</b> below and upload it to <b>GitHub Pages</b> for your permanent shareable link.';
-      }
+      elShareNote.textContent = shareUrl ? 'Send this link on WhatsApp — friends enter their name and join this exact active room!' : 'Download index.html to host on GitHub Pages for a permanent shareable link.';
       elShareUrlInput.value = shareUrl || `Room: ${roomCode} | Password: ${REQUIRED_PASSWORD}`;
       elModalShare.classList.remove('hidden');
     }
-
     elBtnShare.addEventListener('click', openShareModal);
     elBtnWaitingShare.addEventListener('click', openShareModal);
     elBtnCloseShare.addEventListener('click', () => elModalShare.classList.add('hidden'));
-
-    elBtnCopyLink.addEventListener('click', () => {
-      const ok = copyTextReliable(buildInviteText());
-      showToast(ok ? 'Invite link & room details copied!' : 'Long-press the link box to copy manually.');
-    });
-
-    elBtnWhatsapp.addEventListener('click', () => {
-      const msg = encodeURIComponent(buildInviteText());
-      window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
-    });
-
+    elBtnCopyLink.addEventListener('click', () => showToast(copyTextReliable(buildInviteText()) ? 'Invite link copied!' : 'Copy manually from box.'));
+    elBtnWhatsapp.addEventListener('click', () => window.open(`https://wa.me/?text=${encodeURIComponent(buildInviteText())}`, '_blank', 'noopener,noreferrer'));
     elBtnDownload.addEventListener('click', () => {
       try {
-        const clone = document.documentElement.cloneNode(true);
-        const clearIds = ['hand-layout', 'pile-layer', 'trick-layer', 'lbl-info', 'waiting-list', 'seats-modal-list', 'pending-requests-list', 'waitlist-list'];
-        clearIds.forEach((id) => {
-          const el = clone.querySelector(`#${id}`);
-          if (el) el.innerHTML = '';
-        });
-        const hideIds = ['modal-waiting', 'modal-approval', 'modal-share', 'modal-seats', 'modal-round', 'toast', 'pile-badge', 'host-admit-banner'];
-        hideIds.forEach((id) => {
-          const el = clone.querySelector(`#${id}`);
-          if (el) el.classList.add('hidden');
-        });
-        const login = clone.querySelector('#modal-login');
-        if (login) login.classList.remove('hidden');
-
-        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const a = document.createElement('a'); a.href = url; a.download = 'index.html';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Downloaded index.html — upload it to GitHub Pages!');
-      } catch (e) {
-        showToast('Export failed. Copy index.html from the editor instead.');
-      }
+        showToast('Downloaded index.html!');
+      } catch (e) { showToast('Copy index.html from editor.'); }
     });
 
-    /* =====================================================================
-       AUDIO TOGGLE & STARTUP INITIALIZATION
-       ===================================================================== */
     elBtnSound.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      elBtnSound.textContent = soundEnabled ? '🔊' : '🔇';
+      soundEnabled = !soundEnabled; elBtnSound.textContent = soundEnabled ? '🔊' : '🔇';
       try { localStorage.setItem('dp_sound_enabled', String(soundEnabled)); } catch (e) {}
-      if (soundEnabled) {
-        unlockAudioOnGesture();
-        showToast('Hindi voice & sound ON');
-      } else {
-        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-        showToast('Sound muted');
-      }
+      if (soundEnabled) { unlockAudioOnGesture(); showToast('Hindi voice & sound ON'); } else showToast('Sound muted');
     });
 
     window.addEventListener('load', () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        const urlRoom = params.get('room');
-        roomCode = normalizeRoomCode(urlRoom || DEFAULT_ROOM_CODE);
-        elInpRoom.value = roomCode;
-        elInpPass.value = REQUIRED_PASSWORD; // Autofilled 1234
-      } catch (e) {
-        roomCode = DEFAULT_ROOM_CODE;
-      }
+        roomCode = normalizeRoomCode(params.get('room') || DEFAULT_ROOM_CODE);
+        elInpRoom.value = roomCode; elInpPass.value = REQUIRED_PASSWORD;
+      } catch (e) { roomCode = DEFAULT_ROOM_CODE; }
       updateAdmitModeButtons('auto');
-      setModeUI('online'); // Always default to Online Friends & sense active room immediately!
+      updateVoiceButtons();
+      setModeUI('online');
     });
   </script>
 </body>
